@@ -25,7 +25,7 @@ import { Browser, sleep } from './browser.mjs'
 
 /** Shell and panel elements the check needs. All are stable, locale-free hooks. */
 export const DOM = {
-  panel: '.dsh-comfyui-hub',
+  panel: '.dsh-comfy-hub',
   hero: '[data-slot^="conversation.hero"]',
   frame: '.dsh-comfyui-frame',
   stats: '.dsh-comfyui-stats',

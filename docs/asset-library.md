@@ -38,8 +38,8 @@ feature needs `outputDir` in the plugin config:
 
 ```yaml
 - insert:
-    - id: dsh-comfyui-hub
-      name: 'dsh-comfyui-hub'
+    - id: dsh-comfy-hub
+      name: 'dsh-comfy-hub'
       config:
         upstream: http://127.0.0.1:8188
         prefix: /comfyui

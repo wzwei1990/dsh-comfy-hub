@@ -1,5 +1,5 @@
 {
-  "name": "dsh-comfyui-hub",
+  "name": "dsh-comfy-hub",
   "version": "0.10.1",
   "description": "The real ComfyUI editor inside the DeepSeek Harness Web UI, plus an asset library of what ComfyUI produced. The model can read, edit, and run the workflow. (Fork of Natsubrei/dsh-comfyui-panel, MIT.)",
   "type": "module",
@@ -7,11 +7,11 @@
   "author": "wangzhenwei",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/wzwei1990/dsh-comfyui-hub.git"
+    "url": "git+https://github.com/wzwei1990/dsh-comfy-hub.git"
   },
-  "homepage": "https://github.com/wzwei1990/dsh-comfyui-hub#readme",
+  "homepage": "https://github.com/wzwei1990/dsh-comfy-hub#readme",
   "bugs": {
-    "url": "https://github.com/wzwei1990/dsh-comfyui-hub/issues"
+    "url": "https://github.com/wzwei1990/dsh-comfy-hub/issues"
   },
   "keywords": [
     "dsh-plugin",

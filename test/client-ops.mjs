@@ -16,7 +16,7 @@ let registered = /** @type {any} */ (undefined)
 globalThis.window = /** @type {any} */ ({ __ModuleLoader__: { load: module => { registered = module } } })
 await import('../client.js')
 if (registered === undefined) throw new Error('client.js did not register a module')
-assert.equal(registered.id, 'dsh-comfyui-hub')
+assert.equal(registered.id, 'dsh-comfy-hub')
 
 const fakeReact = {
   // A tree instead of `null`: the stage overlay is asserted by rendering it,

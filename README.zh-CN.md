@@ -1,8 +1,8 @@
-# dsh-comfyui-hub
+# dsh-comfy-hub
 
 **本项目 fork 自 [Natsubrei/dsh-comfyui-panel](https://github.com/Natsubrei/dsh-comfyui-panel)（MIT）** —— 保留上游提交历史（见 `CHANGELOG.md`），并新增 Windows 可移植性修复与产物资产库（见 `docs/asset-library.md`）。
 
-[![test](https://github.com/wzwei1990/dsh-comfyui-hub/actions/workflows/test.yml/badge.svg)](https://github.com/wzwei1990/dsh-comfyui-hub/actions/workflows/test.yml)
+[![test](https://github.com/wzwei1990/dsh-comfy-hub/actions/workflows/test.yml/badge.svg)](https://github.com/wzwei1990/dsh-comfy-hub/actions/workflows/test.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 [English](README.md) · [简体中文](README.zh-CN.md)
@@ -23,7 +23,7 @@
 在 DSH 中打开 **设置 → 插件 → 发现 → 添加索引源**，粘贴：
 
 ```text
-https://raw.githubusercontent.com/wzwei1990/dsh-comfyui-hub/main/market/index.json
+https://raw.githubusercontent.com/wzwei1990/dsh-comfy-hub/main/market/index.json
 ```
 
 安装 **ComfyUI Panel** 卡片。索引为每个版本钉住一个 commit，所以安装的一定是测试过的发布。`plugin_market` 工具读取同一个索引。
@@ -31,7 +31,7 @@ https://raw.githubusercontent.com/wzwei1990/dsh-comfyui-hub/main/market/index.js
 也可以从命令行安装：
 
 ```bash
-dsh plugin --profile web add dsh-comfyui-hub
+dsh plugin --profile web add dsh-comfy-hub
 ```
 
 如果 DSH 已经在运行，重启它。bundle 变化后，浏览器需要强制刷新。
@@ -105,8 +105,8 @@ Panel 列的 **需打开** 表示该会话必须打开面板，**可关闭** 表
 
 ```yaml
 - insert:
-    - id: dsh-comfyui-hub
-      name: dsh-comfyui-hub
+    - id: dsh-comfy-hub
+      name: dsh-comfy-hub
       config:
         upstream: http://127.0.0.1:8188
         prefix: /comfyui

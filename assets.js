@@ -9,7 +9,7 @@
  * leaves that directory, or a name carrying a separator or `..`, is refused
  * rather than "fixed": a wrong delete is not recoverable.
  *
- * @module dsh-comfyui-hub/assets
+ * @module dsh-comfy-hub/assets
  */
 import { existsSync, statSync, unlinkSync } from 'node:fs'
 import { isAbsolute, join, resolve, sep } from 'node:path'

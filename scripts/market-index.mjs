@@ -73,7 +73,7 @@ const INDEX = {
 function pluginEntry(versions) {
   return {
     name: packageJson.name,
-    title: { en: 'ComfyUI Hub', zh: 'ComfyUI 工作台' },
+    title: { en: 'Comfy Hub', zh: 'Comfy 工作台' },
     description: {
       en: 'The real ComfyUI editor inside the DeepSeek Harness Web UI, plus an asset library of what ComfyUI produced. The model can read, edit, and run the workflow.',
       zh: '在 DeepSeek Harness Web UI 里使用真正的 ComfyUI 编辑器，并提供 ComfyUI 产物资产库；模型可读取、编辑并运行工作流。',

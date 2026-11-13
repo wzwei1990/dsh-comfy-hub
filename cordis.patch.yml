@@ -1,8 +1,8 @@
 # The bundle patch inserts one Loader row. The plugin serves the ComfyUI frontend
 # under /comfyui (same origin as the DSH page) and exposes a small bridge API.
 - insert:
-    - id: dsh-comfyui-hub
-      name: 'dsh-comfyui-hub'
+    - id: dsh-comfy-hub
+      name: 'dsh-comfy-hub'
       config:
         upstream: http://127.0.0.1:8188
         # Fixed. Another value fails plugin load; the panel opens /comfyui/.

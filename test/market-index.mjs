@@ -16,7 +16,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const INDEX_URL = 'https://raw.githubusercontent.com/wzwei1990/dsh-comfyui-hub/main/market/index.json'
+const INDEX_URL = 'https://raw.githubusercontent.com/wzwei1990/dsh-comfy-hub/main/market/index.json'
 const DSH_VALIDATOR = join(ROOT, '..', 'deepseek-harness/packages/util/plugin-market-index/lib/index.js')
 
 const failures = []

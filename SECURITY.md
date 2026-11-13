@@ -1,6 +1,6 @@
 # Security
 
-Report a vulnerability through [GitHub Security Advisories](https://github.com/wzwei1990/dsh-comfyui-hub/security/advisories/new) for this repository. A public issue is fine only when the report cannot be used against someone who has the plugin installed.
+Report a vulnerability through [GitHub Security Advisories](https://github.com/wzwei1990/dsh-comfy-hub/security/advisories/new) for this repository. A public issue is fine only when the report cannot be used against someone who has the plugin installed.
 
 ## What an install trusts
 

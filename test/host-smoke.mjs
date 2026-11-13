@@ -2068,7 +2068,7 @@ assert.equal(stopsOnUnload(undefined), false, 'no supervisor at all')
 // ── Panel-managed start/stop against a throwaway "ComfyUI" ─────────────────
 
 const PANEL_SERVICE_PORT = PORT_BASE + 2
-const panelRoot = mkdtempSync(join(tmpdir(), 'dsh-comfyui-hub-'))
+const panelRoot = mkdtempSync(join(tmpdir(), 'dsh-comfy-hub-'))
 writeFileSync(join(panelRoot, 'main.py'), `
 from http.server import BaseHTTPRequestHandler, HTTPServer
 class Handler(BaseHTTPRequestHandler):

@@ -473,7 +473,7 @@ the version bump.
 
 ### Changed
 
-- Publish as **`dsh-comfyui-hub`** (MIT). The package was `@local/dsh-comfyui`,
+- Publish as **`dsh-comfy-hub`** (MIT). The package was `@local/dsh-comfyui`,
   a local-only name; every id that names the plugin moved with it.
 
 ### Fixed
@@ -597,35 +597,35 @@ the version bump.
 - First working panel: `/comfyui` HTTP + WebSocket proxy, same-origin iframe,
   workflow and event bridges, run tools, and hashed asset caching.
 
-[Unreleased]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/v0.10.1...HEAD
-[0.10.1]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/v0.10.0...v0.10.1
-[0.10.0]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/v0.9.1...v0.10.0
-[0.9.1]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/v0.9.0...v0.9.1
-[0.9.0]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/v0.8.1...v0.9.0
-[0.8.1]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/v0.8.0...v0.8.1
-[0.8.0]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/v0.7.2...v0.8.0
-[0.7.2]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/v0.7.1...v0.7.2
-[0.7.1]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/v0.7.0...v0.7.1
-[0.7.0]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/v0.6.11...v0.7.0
-[0.6.11]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/v0.6.10...v0.6.11
-[0.6.10]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/v0.6.9...v0.6.10
-[0.6.9]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/v0.6.8...v0.6.9
-[0.6.8]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/v0.6.7...v0.6.8
-[0.6.7]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/v0.6.6...v0.6.7
-[0.6.6]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/b8cbce40bf4ab2ec87e9c8afb4de7ae01696b45c...v0.6.6
-[0.6.5]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/774bb8f3e71845e05e2721bf6e1f29fa74f15d6d...b8cbce40bf4ab2ec87e9c8afb4de7ae01696b45c
-[0.6.4]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/63ed6aeb877f1ce4880b374415a91b1dde4fe683...774bb8f3e71845e05e2721bf6e1f29fa74f15d6d
-[0.6.3]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/e3cc22590109353d289080e7a33a9e4ed3df9d11...63ed6aeb877f1ce4880b374415a91b1dde4fe683
-[0.6.2]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/edd4ab6982ed51e43a1bb1e57be0c28446554922...e3cc22590109353d289080e7a33a9e4ed3df9d11
-[0.6.1]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/7903a6b74940ea9f497b2ddac8a37a4292411849...edd4ab6982ed51e43a1bb1e57be0c28446554922
-[0.6.0]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/36284e9b7a8059d5ab4d7e310d339298c61f2ee2...7903a6b74940ea9f497b2ddac8a37a4292411849
-[0.5.2]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/574d09b373f130c2d1d646ab558fe77ee6036bd3...36284e9b7a8059d5ab4d7e310d339298c61f2ee2
-[0.5.1]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/174f466797015f7815a9f9b57e9b575db8e19684...574d09b373f130c2d1d646ab558fe77ee6036bd3
-[0.5.0]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/74484dd9e3092d47b2fd3a79fd8f8223f8186250...174f466797015f7815a9f9b57e9b575db8e19684
-[0.4.3]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/63fa318bc4f92f17835349ecd74f89e499c3a2c8...74484dd9e3092d47b2fd3a79fd8f8223f8186250
-[0.4.2]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/893a36d64d453e5812da1e2f540f00b90917ec72...63fa318bc4f92f17835349ecd74f89e499c3a2c8
-[0.4.1]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/f6c25df33445a48869034cabfc749a87dd52dd83...893a36d64d453e5812da1e2f540f00b90917ec72
-[0.4.0]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/3fe3c63e9f037fcebcf206b9f84a454d6664720d...f6c25df33445a48869034cabfc749a87dd52dd83
-[0.3.0]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/0e24c7d1b07e9189ed8c6944585690eb5dba4969...3fe3c63e9f037fcebcf206b9f84a454d6664720d
-[0.2.0]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/20094cd382784dd7dfc4b474221b71e5a5c57e3a...0e24c7d1b07e9189ed8c6944585690eb5dba4969
-[0.1.0]: https://github.com/wzwei1990/dsh-comfyui-hub/commit/20094cd382784dd7dfc4b474221b71e5a5c57e3a
+[Unreleased]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.1...HEAD
+[0.10.1]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.0...v0.10.1
+[0.10.0]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.9.1...v0.10.0
+[0.9.1]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.9.0...v0.9.1
+[0.9.0]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.8.1...v0.9.0
+[0.8.1]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.8.0...v0.8.1
+[0.8.0]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.7.2...v0.8.0
+[0.7.2]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.7.1...v0.7.2
+[0.7.1]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.7.0...v0.7.1
+[0.7.0]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.6.11...v0.7.0
+[0.6.11]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.6.10...v0.6.11
+[0.6.10]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.6.9...v0.6.10
+[0.6.9]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.6.8...v0.6.9
+[0.6.8]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.6.7...v0.6.8
+[0.6.7]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.6.6...v0.6.7
+[0.6.6]: https://github.com/wzwei1990/dsh-comfy-hub/compare/b8cbce40bf4ab2ec87e9c8afb4de7ae01696b45c...v0.6.6
+[0.6.5]: https://github.com/wzwei1990/dsh-comfy-hub/compare/774bb8f3e71845e05e2721bf6e1f29fa74f15d6d...b8cbce40bf4ab2ec87e9c8afb4de7ae01696b45c
+[0.6.4]: https://github.com/wzwei1990/dsh-comfy-hub/compare/63ed6aeb877f1ce4880b374415a91b1dde4fe683...774bb8f3e71845e05e2721bf6e1f29fa74f15d6d
+[0.6.3]: https://github.com/wzwei1990/dsh-comfy-hub/compare/e3cc22590109353d289080e7a33a9e4ed3df9d11...63ed6aeb877f1ce4880b374415a91b1dde4fe683
+[0.6.2]: https://github.com/wzwei1990/dsh-comfy-hub/compare/edd4ab6982ed51e43a1bb1e57be0c28446554922...e3cc22590109353d289080e7a33a9e4ed3df9d11
+[0.6.1]: https://github.com/wzwei1990/dsh-comfy-hub/compare/7903a6b74940ea9f497b2ddac8a37a4292411849...edd4ab6982ed51e43a1bb1e57be0c28446554922
+[0.6.0]: https://github.com/wzwei1990/dsh-comfy-hub/compare/36284e9b7a8059d5ab4d7e310d339298c61f2ee2...7903a6b74940ea9f497b2ddac8a37a4292411849
+[0.5.2]: https://github.com/wzwei1990/dsh-comfy-hub/compare/574d09b373f130c2d1d646ab558fe77ee6036bd3...36284e9b7a8059d5ab4d7e310d339298c61f2ee2
+[0.5.1]: https://github.com/wzwei1990/dsh-comfy-hub/compare/174f466797015f7815a9f9b57e9b575db8e19684...574d09b373f130c2d1d646ab558fe77ee6036bd3
+[0.5.0]: https://github.com/wzwei1990/dsh-comfy-hub/compare/74484dd9e3092d47b2fd3a79fd8f8223f8186250...174f466797015f7815a9f9b57e9b575db8e19684
+[0.4.3]: https://github.com/wzwei1990/dsh-comfy-hub/compare/63fa318bc4f92f17835349ecd74f89e499c3a2c8...74484dd9e3092d47b2fd3a79fd8f8223f8186250
+[0.4.2]: https://github.com/wzwei1990/dsh-comfy-hub/compare/893a36d64d453e5812da1e2f540f00b90917ec72...63fa318bc4f92f17835349ecd74f89e499c3a2c8
+[0.4.1]: https://github.com/wzwei1990/dsh-comfy-hub/compare/f6c25df33445a48869034cabfc749a87dd52dd83...893a36d64d453e5812da1e2f540f00b90917ec72
+[0.4.0]: https://github.com/wzwei1990/dsh-comfy-hub/compare/3fe3c63e9f037fcebcf206b9f84a454d6664720d...f6c25df33445a48869034cabfc749a87dd52dd83
+[0.3.0]: https://github.com/wzwei1990/dsh-comfy-hub/compare/0e24c7d1b07e9189ed8c6944585690eb5dba4969...3fe3c63e9f037fcebcf206b9f84a454d6664720d
+[0.2.0]: https://github.com/wzwei1990/dsh-comfy-hub/compare/20094cd382784dd7dfc4b474221b71e5a5c57e3a...0e24c7d1b07e9189ed8c6944585690eb5dba4969
+[0.1.0]: https://github.com/wzwei1990/dsh-comfy-hub/commit/20094cd382784dd7dfc4b474221b71e5a5c57e3a
