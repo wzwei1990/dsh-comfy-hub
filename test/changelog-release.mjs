@@ -67,7 +67,7 @@ function assertChangelog(changelog) {
   }
   const versions = [...changelog.matchAll(/^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})$/gm)]
   if (versions.length === 0) throw new Error('CHANGELOG.md has no dated version section')
-  const link = changelog.match(/^\[Unreleased\]: https:\/\/github\.com\/Natsubrei\/dsh-comfyui-panel\/compare\/v(\d+\.\d+\.\d+)\.\.\.HEAD$/m)
+  const link = changelog.match(/^\[Unreleased\]: https:\/\/github\.com\/wzwei1990\/dsh-comfyui-hub\/compare\/v(\d+\.\d+\.\d+)\.\.\.HEAD$/m)
   if (link === null) throw new Error('CHANGELOG.md needs one [Unreleased] compare link')
   if (link[1] !== versions[0][1]) {
     throw new Error(`[Unreleased] compares against v${link[1]}, but the first section is ${versions[0][1]}`)
@@ -77,7 +77,7 @@ function assertChangelog(changelog) {
   assertSection(unreleasedBody.split(/^\[/m)[0], 'Unreleased')
   for (let index = 0; index < versions.length; index += 1) {
     const version = versions[index][1]
-    if (!changelog.includes(`[${version}]: https://github.com/Natsubrei/dsh-comfyui-panel/`)) {
+    if (!changelog.includes(`[${version}]: https://github.com/wzwei1990/dsh-comfyui-hub/`)) {
       throw new Error(`CHANGELOG.md does not link [${version}]`)
     }
     const section = body[index + 1]
@@ -94,13 +94,13 @@ assertChangelog(changelog)
 const latest = /^## \[(\d+)\.(\d+)\.(\d+)\] - /mu.exec(changelog)
 if (latest === null) throw new Error('CHANGELOG.md has no version to release past')
 const next = `${latest[1]}.${latest[2]}.${Number(latest[3]) + 1}`
-const previous = /^\[Unreleased\]: https:\/\/github\.com\/Natsubrei\/dsh-comfyui-panel\/compare\/v(\d+\.\d+\.\d+)\.\.\.HEAD$/mu.exec(changelog)
+const previous = /^\[Unreleased\]: https:\/\/github\.com\/wzwei1990\/dsh-comfyui-hub\/compare\/v(\d+\.\d+\.\d+)\.\.\.HEAD$/mu.exec(changelog)
 if (previous === null) throw new Error('CHANGELOG.md needs one [Unreleased] compare link')
 const named = nameUnreleased(changelog, next, '2026-11-05')
 assert.equal(named.match(/^## \[Unreleased\]$/gm)?.length, 1)
 assert.match(named, new RegExp(`^## \\[Unreleased\\]\\n\\n## \\[${next}\\] - 2026-11-05$`, 'mu'))
-assert.match(named, new RegExp(`^\\[Unreleased\\]: https://github\\.com/Natsubrei/dsh-comfyui-panel/compare/v${next}\\.\\.\\.HEAD$`, 'mu'))
-assert.match(named, new RegExp(`^\\[${next}\\]: https://github\\.com/Natsubrei/dsh-comfyui-panel/compare/v${previous[1]}\\.\\.\\.v${next}$`, 'mu'))
+assert.match(named, new RegExp(`^\\[Unreleased\\]: https://github\\.com/wzwei1990/dsh-comfyui-hub/compare/v${next}\\.\\.\\.HEAD$`, 'mu'))
+assert.match(named, new RegExp(`^\\[${next}\\]: https://github\\.com/wzwei1990/dsh-comfyui-hub/compare/v${previous[1]}\\.\\.\\.v${next}$`, 'mu'))
 assertChangelog(named)
 const notes = sectionBody(named, next)
 assert.equal(/^## /mu.test(notes), false)
@@ -126,8 +126,8 @@ const carried = [
   '',
   '- Old.',
   '',
-  '[Unreleased]: https://github.com/Natsubrei/dsh-comfyui-panel/compare/v0.9.0...HEAD',
-  '[0.9.0]: https://github.com/Natsubrei/dsh-comfyui-panel/compare/v0.8.1...v0.9.0',
+  '[Unreleased]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/v0.9.0...HEAD',
+  '[0.9.0]: https://github.com/wzwei1990/dsh-comfyui-hub/compare/v0.8.1...v0.9.0',
   '',
 ].join('\n')
 const moved = nameUnreleased(carried, '0.9.1', '2026-11-05')

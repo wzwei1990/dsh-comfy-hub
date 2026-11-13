@@ -8,7 +8,7 @@
  * workflow, ask the editor for its API prompt, and POST both to the Host.
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-comfyui-panel',
+  id: 'dsh-comfyui-hub',
   /**
    * @param {(id: string) => any} require - the loader's dependency resolver, not
    *   the CommonJS global: React arrives as a dependency, not an installed module.
@@ -181,7 +181,7 @@ window.__ModuleLoader__.load({
     }
 
     const CSS = `
-      .dsh-comfyui-panel {
+      .dsh-comfyui-hub {
         position: relative;
         display: flex; flex-direction: column; height: 100%; min-height: 0;
         color: inherit;
@@ -472,7 +472,7 @@ window.__ModuleLoader__.load({
         font-family: var(--dsw-font-family, system-ui, sans-serif);
         font-size: 14px; line-height: 22px;
       }
-      .dsh-comfyui-desk > .dsh-comfyui-panel { flex: 1 1 auto; min-width: 0; }
+      .dsh-comfyui-desk > .dsh-comfyui-hub { flex: 1 1 auto; min-width: 0; }
       .dsh-comfyui-dock {
         flex: 0 0 336px; width: 336px; min-width: 0; min-height: 0;
         display: flex; flex-direction: column;
@@ -2897,7 +2897,7 @@ window.__ModuleLoader__.load({
         : [t('runNode').replace('{{node}}', String(previewNode)), filesTitle].filter(part => part !== '').join(' · ')
 
       if (sessionId === undefined || sessionId === null) {
-        return h('div', { className: 'dsh-comfyui-panel' },
+        return h('div', { className: 'dsh-comfyui-hub' },
           h('style', null, CSS),
           h('div', { className: 'dsh-comfyui-notice' }, t('noSession')),
         )
@@ -2973,7 +2973,7 @@ window.__ModuleLoader__.load({
         ),
       )
 
-      return h('div', { className: 'dsh-comfyui-panel' },
+      return h('div', { className: 'dsh-comfyui-hub' },
         h('style', null, CSS),
         h(TopBar, {
           stats,
@@ -3259,7 +3259,7 @@ window.__ModuleLoader__.load({
       }, [])
       return h('div', { className: 'dsh-comfyui-desk' },
         sessionId === null
-          ? h('div', { className: 'dsh-comfyui-panel' },
+          ? h('div', { className: 'dsh-comfyui-hub' },
             h('style', null, CSS),
             h('div', { className: 'dsh-comfyui-notice' }, failed ?? deskT('loading')),
           )

@@ -1,6 +1,8 @@
-# dsh-comfyui-panel
+# dsh-comfyui-hub
 
-[![test](https://github.com/Natsubrei/dsh-comfyui-panel/actions/workflows/test.yml/badge.svg)](https://github.com/Natsubrei/dsh-comfyui-panel/actions/workflows/test.yml)
+**Fork of [Natsubrei/dsh-comfyui-panel](https://github.com/Natsubrei/dsh-comfyui-panel) (MIT)** — this repository keeps the upstream history (see `CHANGELOG.md`) and adds Windows portability fixes and an asset library (`docs/asset-library.md`).
+
+[![test](https://github.com/wzwei1990/dsh-comfyui-hub/actions/workflows/test.yml/badge.svg)](https://github.com/wzwei1990/dsh-comfyui-hub/actions/workflows/test.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 [English](README.md) · [简体中文](README.zh-CN.md)
@@ -21,7 +23,7 @@ ComfyUI inside the DeepSeek Harness Web UI: the real editor as its own page. The
 In DSH, open **Settings → Plugins → Discover → Add index source** and paste:
 
 ```text
-https://raw.githubusercontent.com/Natsubrei/dsh-comfyui-panel/main/market/index.json
+https://raw.githubusercontent.com/wzwei1990/dsh-comfyui-hub/main/market/index.json
 ```
 
 Install the **ComfyUI Panel** card. The index pins one commit per version, so the install matches a tested release. The `plugin_market` tool reads this same index.
@@ -29,7 +31,7 @@ Install the **ComfyUI Panel** card. The index pins one commit per version, so th
 From the command line:
 
 ```bash
-dsh plugin --profile web add dsh-comfyui-panel
+dsh plugin --profile web add dsh-comfyui-hub
 ```
 
 Restart DSH if it was already running. Hard-refresh the browser after a bundle change.
@@ -108,8 +110,8 @@ Default upstream is `http://127.0.0.1:8188`. Prefer a loopback address. To chang
 
 ```yaml
 - insert:
-    - id: dsh-comfyui-panel
-      name: dsh-comfyui-panel
+    - id: dsh-comfyui-hub
+      name: dsh-comfyui-hub
       config:
         upstream: http://127.0.0.1:8188
         prefix: /comfyui

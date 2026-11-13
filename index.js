@@ -25,6 +25,7 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { digestLine, layoutReport, projectFromWorkflow } from './projection.js'
+import { assetUrl, collectAssets, deleteAsset } from './assets.js'
 import { createWorkflowStore } from './storage.js'
 import { createServiceController, frontendReport } from './service.js'
 import { createCommandChannel } from './commands.js'
@@ -206,6 +207,16 @@ export function apply(ctx, rawConfig = {}) {
     })
     return () => { void dispose() }
   }, 'dsh-comfyui: service route')
+
+  ctx.effect(() => {
+    const dispose = ctx.connection.fetch.register({
+      path: '/api/comfyui/assets',
+      methods: ['GET', 'POST'],
+      requestBody: 'buffered',
+      fetch: request => bridgeAssets(request),
+    })
+    return () => { void dispose() }
+  }, 'dsh-comfyui: asset library route')
 
   /** @type {string | null} */
   let rememberedDeskId = null
@@ -737,6 +748,57 @@ export function apply(ctx, rawConfig = {}) {
     } catch (error) {
       return json({ ok: false, error: error instanceof Error ? error.message : String(error) }, 400)
     }
+  }
+
+  /**
+   * The asset library: ComfyUI's produced files, and deleting one.
+   *
+   * The list always asks the upstream; nothing the client kept is trusted for a
+   * delete. A row is re-validated against `outputDir` here, so a stale or hostile
+   * client cannot name a path outside the checkout's output area.
+   * @param {Request} request - GET lists, POST deletes.
+   * @returns {Promise<Response>} the outcome.
+   */
+  async function bridgeAssets(request) {
+    if (request.method === 'GET') {
+      const listing = await fetchJson('/history', 5000)
+      if (!listing.ok) {
+        return json({ ok: false, error: `upstream /history answered HTTP ${listing.status}` }, 502)
+      }
+      const items = collectAssets(listing.data).map(item => ({ ...item, url: assetUrl(item) }))
+      return json({ ok: true, items, canDelete: config.outputDir !== null })
+    }
+    let body
+    try {
+      const text = await request.text()
+      if (text.length > 100_000) return json({ ok: false, error: 'payload is too large' }, 413)
+      body = JSON.parse(text)
+    } catch {
+      return json({ ok: false, error: 'invalid JSON body' }, 400)
+    }
+    if (typeof body?.action !== 'string' || body.action !== 'delete') {
+      return json({ ok: false, error: `unknown action "${String(body?.action)}"` }, 400)
+    }
+    const rows = Array.isArray(body?.items) ? body.items : body?.item === undefined ? [] : [body.item]
+    if (rows.length === 0) return json({ ok: false, error: 'no asset named' }, 400)
+    if (rows.length > 50) return json({ ok: false, error: 'at most 50 assets per request' }, 400)
+    /** @type {{ filename: string, subfolder: string, ok: boolean, error: string | null }[]} */
+    const results = []
+    for (const row of rows) {
+      const item = {
+        promptId: '',
+        nodeId: '',
+        kind: '',
+        filename: typeof row?.filename === 'string' ? row.filename : '',
+        subfolder: typeof row?.subfolder === 'string' ? row.subfolder : '',
+        type: typeof row?.type === 'string' ? row.type : '',
+        createdAt: null,
+      }
+      const outcome = deleteAsset(item, config.outputDir)
+      const error = 'error' in outcome ? outcome.error : null
+      results.push({ filename: item.filename, subfolder: item.subfolder, ok: outcome.ok, error })
+    }
+    return json({ ok: results.every(result => result.ok), results })
   }
 
   // ── Session tools ───────────────────────────────────────────────────────
@@ -2458,7 +2520,24 @@ function normalizeConfig(raw) {
   if (prefix !== PANEL_PREFIX) {
     throw new Error(`dsh-comfyui: prefix is fixed at ${PANEL_PREFIX} (the panel and the ComfyUI frontend both derive their API base from it); got ${prefix}`)
   }
-  return { upstream, prefix, supervise: normalizeSupervise(raw?.supervise) }
+  return { upstream, prefix, supervise: normalizeSupervise(raw?.supervise), outputDir: normalizeOutputDir(raw?.outputDir) }
+}
+
+/**
+ * The checkout's `output` directory, when the user named one.
+ *
+ * Only deleting a produced file needs it, so an absent value is valid: the list
+ * still mirrors ComfyUI's history and delete answers with the reason it is off.
+ * It must be absolute — a relative path would silently resolve against whatever
+ * directory the Host was started in, which is exactly how a delete misses.
+ * @param {unknown} raw - the configured value.
+ * @returns {string | null} the absolute directory, or null when unset.
+ */
+function normalizeOutputDir(raw) {
+  if (raw === undefined || raw === null || raw === '') return null
+  if (typeof raw !== 'string') throw new Error('dsh-comfyui: outputDir must be a string path')
+  if (!isAbsolute(raw)) throw new Error(`dsh-comfyui: outputDir must be an absolute path, got ${raw}`)
+  return raw
 }
 
 /**

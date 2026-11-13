@@ -4,7 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Do not report a vulnerability here. Use a [GitHub Security Advisory](https://github.com/Natsubrei/dsh-comfyui-panel/security/advisories/new).
+        Do not report a vulnerability here. Use a [GitHub Security Advisory](https://github.com/wzwei1990/dsh-comfyui-hub/security/advisories/new).
   - type: input
     id: plugin-version
     attributes:

@@ -49,12 +49,12 @@ const [owner, repository] = new URL(repositoryUrl).pathname.split('/').filter(pa
 const INDEX = {
   format: 1,
   title: {
-    en: 'Natsubrei DSH plugins',
-    zh: 'Natsubrei 的 DSH 插件',
+    en: 'wangzhenwei DSH plugins',
+    zh: 'wangzhenwei 的 DSH 插件',
   },
   description: {
-    en: 'Bundles published by Natsubrei for the DeepSeek Harness.',
-    zh: 'Natsubrei 为 DeepSeek Harness 发布的插件。',
+    en: 'Bundles published by wangzhenwei for the DeepSeek Harness.',
+    zh: 'wangzhenwei 为 DeepSeek Harness 发布的插件。',
   },
   metadata: {
     categories: {
@@ -73,10 +73,10 @@ const INDEX = {
 function pluginEntry(versions) {
   return {
     name: packageJson.name,
-    title: { en: 'ComfyUI Panel', zh: 'ComfyUI 面板' },
+    title: { en: 'ComfyUI Hub', zh: 'ComfyUI 工作台' },
     description: {
-      en: 'The real ComfyUI editor inside the DeepSeek Harness Web UI. The model can read, edit, and run the workflow.',
-      zh: '在 DeepSeek Harness Web UI 里使用真正的 ComfyUI 编辑器，模型可读取、编辑并运行工作流。',
+      en: 'The real ComfyUI editor inside the DeepSeek Harness Web UI, plus an asset library of what ComfyUI produced. The model can read, edit, and run the workflow.',
+      zh: '在 DeepSeek Harness Web UI 里使用真正的 ComfyUI 编辑器，并提供 ComfyUI 产物资产库；模型可读取、编辑并运行工作流。',
     },
     icon: `https://raw.githubusercontent.com/${owner}/${repository}/${BRANCH}/icon.svg`,
     author: packageJson.author,

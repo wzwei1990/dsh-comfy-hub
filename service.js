@@ -14,8 +14,23 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { dirname, isAbsolute, join, resolve } from 'node:path'
+import { dirname, isAbsolute, join, posix, resolve, win32 } from 'node:path'
 import { createSupervisor, defaultLogPath } from './supervisor.js'
+
+/**
+ * The join a *described* platform uses.
+ *
+ * A `platform` argument names the machine the path belongs to, which is not
+ * always the one running this process: a Windows Host supervising a Linux
+ * ComfyUI still deals in `/`-paths, and `comfy-cli` on that box writes
+ * `~/.config/...`. Joining with the host's `path.join` produced `\srv\user\...`
+ * on Windows, which no Linux tool ever accepts.
+ * @param {string} platform - `process.platform` of the described machine.
+ * @returns {(base: string, ...parts: string[]) => string} its join.
+ */
+function joinFor(platform) {
+  return platform === 'win32' ? win32.join : posix.join
+}
 
 /** Whether a directory looks like a ComfyUI checkout (`main.py` at its root). */
 export function isComfyUiDir(directory) {
@@ -54,9 +69,10 @@ export function checkoutDir(directory, { isCheckout = isComfyUiDir } = {}) {
  * @returns {string} the config file.
  */
 export function comfyCliConfigPath(home, platform) {
-  if (platform === 'win32') return join(home, 'AppData', 'Local', 'comfy-cli', 'config.ini')
-  if (platform === 'darwin') return join(home, 'Library', 'Application Support', 'comfy-cli', 'config.ini')
-  return join(home, '.config', 'comfy-cli', 'config.ini')
+  const joinPath = joinFor(platform)
+  if (platform === 'win32') return joinPath(home, 'AppData', 'Local', 'comfy-cli', 'config.ini')
+  if (platform === 'darwin') return joinPath(home, 'Library', 'Application Support', 'comfy-cli', 'config.ini')
+  return joinPath(home, '.config', 'comfy-cli', 'config.ini')
 }
 
 /**
@@ -68,8 +84,9 @@ export function comfyCliConfigPath(home, platform) {
  * @returns {string} that directory.
  */
 export function comfyCliDefaultInstall(home, platform) {
-  if (platform === 'win32' || platform === 'darwin') return join(home, 'Documents', 'comfy', 'ComfyUI')
-  return join(home, 'comfy', 'ComfyUI')
+  const joinPath = joinFor(platform)
+  if (platform === 'win32' || platform === 'darwin') return joinPath(home, 'Documents', 'comfy', 'ComfyUI')
+  return joinPath(home, 'comfy', 'ComfyUI')
 }
 
 /**
@@ -121,16 +138,18 @@ export function discoverComfyUi({
     }
   },
 } = {}) {
+  const resolveFor = platform === 'win32' ? win32.resolve : posix.resolve
+  const isAbsoluteFor = platform === 'win32' ? win32.isAbsolute : posix.isAbsolute
   const candidates = []
   if (typeof env.COMFYUI_HOME === 'string' && env.COMFYUI_HOME.length > 0) {
-    candidates.push(resolve(env.COMFYUI_HOME))
+    candidates.push(resolveFor(env.COMFYUI_HOME))
   }
   for (const recorded of comfyCliWorkspaces(readText(comfyCliConfigPath(home, platform)))) {
-    if (isAbsolute(recorded)) candidates.push(resolve(recorded))
+    if (isAbsoluteFor(recorded)) candidates.push(resolveFor(recorded))
   }
   candidates.push(comfyCliDefaultInstall(home, platform))
   for (const candidate of candidates) {
-    if (isCheckout(candidate)) return { cwd: resolve(candidate), candidates }
+    if (isCheckout(candidate)) return { cwd: resolveFor(candidate), candidates }
   }
   return { cwd: null, candidates }
 }
@@ -311,10 +330,39 @@ export function stopsOnUnload(snapshot) {
 }
 
 /**
+ * The pid listening on `port` from Windows' own `netstat -ano`.
+ *
+ * Windows has neither `ss` nor a usable `lsof`, so without this branch the
+ * panel can never name the server the user started by hand: it stays "stopped"
+ * and Stop/Restart never appear, even while ComfyUI answers on the port.
+ * @param {number} port - the local port.
+ * @returns {number | null} the listening pid, or null when netstat cannot say.
+ */
+function listenerPidWindows(port) {
+  let text
+  try {
+    text = execFileSync('netstat', ['-ano', '-p', 'TCP'], { encoding: 'utf8', timeout: 3000 })
+  } catch {
+    return null
+  }
+  for (const line of text.split('\n')) {
+    const fields = line.trim().split(/\s+/)
+    // TCP  <local>  <foreign>  LISTENING  <pid>
+    if (fields.length < 5 || fields[0].toUpperCase() !== 'TCP') continue
+    if (fields[3].toUpperCase() !== 'LISTENING') continue
+    if (!fields[1].endsWith(':' + port)) continue
+    const pid = Number.parseInt(fields[4], 10)
+    if (Number.isInteger(pid) && pid > 0) return pid
+  }
+  return null
+}
+
+/**
  * The pid listening on `port`, or null when the platform will not name it.
- * `ss` is Linux's; `lsof` covers macOS and everything else.
+ * `ss` is Linux's; `netstat -ano` is Windows'; `lsof` covers macOS and the rest.
  */
 function listenerPid(port) {
+  if (process.platform === 'win32') return listenerPidWindows(port)
   try {
     const listing = execFileSync('ss', ['-ltnpH', `sport = :${port}`], { encoding: 'utf8', timeout: 2000 })
     const match = /pid=(\d+)/.exec(listing)

@@ -16,6 +16,7 @@
   "include": [
     "types/**/*.d.ts",
     "index.js",
+    "assets.js",
     "commands.js",
     "session-store.js",
     "run-tracker.js",

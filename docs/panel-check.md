@@ -10,8 +10,8 @@ Host code reloads without restarting DSH: toggle the bundle off and on. HMR
 reconciles the profile and re-imports the changed module.
 
 ```text
-plugin_manager set_bundle dsh-comfyui-panel enabled:false
-plugin_manager set_bundle dsh-comfyui-panel enabled:true
+plugin_manager set_bundle dsh-comfyui-hub enabled:false
+plugin_manager set_bundle dsh-comfyui-hub enabled:true
 ```
 
 Then check `plugin_manager list_plugins` for `enabled` and the version. Client

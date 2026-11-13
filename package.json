@@ -1,17 +1,17 @@
 {
-  "name": "dsh-comfyui-panel",
+  "name": "dsh-comfyui-hub",
   "version": "0.10.1",
-  "description": "The real ComfyUI editor inside the DeepSeek Harness Web UI. The model can read, edit, and run the workflow.",
+  "description": "The real ComfyUI editor inside the DeepSeek Harness Web UI, plus an asset library of what ComfyUI produced. The model can read, edit, and run the workflow. (Fork of Natsubrei/dsh-comfyui-panel, MIT.)",
   "type": "module",
   "license": "MIT",
-  "author": "Natsubrei",
+  "author": "wangzhenwei",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Natsubrei/dsh-comfyui-panel.git"
+    "url": "git+https://github.com/wzwei1990/dsh-comfyui-hub.git"
   },
-  "homepage": "https://github.com/Natsubrei/dsh-comfyui-panel#readme",
+  "homepage": "https://github.com/wzwei1990/dsh-comfyui-hub#readme",
   "bugs": {
-    "url": "https://github.com/Natsubrei/dsh-comfyui-panel/issues"
+    "url": "https://github.com/wzwei1990/dsh-comfyui-hub/issues"
   },
   "keywords": [
     "dsh-plugin",
@@ -36,6 +36,7 @@
   },
   "files": [
     "index.js",
+    "assets.js",
     "commands.js",
     "session-store.js",
     "run-tracker.js",
@@ -51,12 +52,13 @@
     "README.zh-CN.md",
     "docs/comfyui-bridge.md",
     "docs/supervise.md",
+    "docs/asset-library.md",
     "CHANGELOG.md",
     "LICENSE",
     "SECURITY.md"
   ],
   "scripts": {
-    "check": "node --check index.js && node --check commands.js && node --check session-store.js && node --check run-tracker.js && node --check client.js && node --check projection.js && node --check storage.js && node --check supervisor.js && node --check service.js && node --check desk.js && node --check test/run.mjs && node --check test/host-smoke.mjs && node --check test/desk.mjs && node --check test/commands.mjs && node --check test/session-store.mjs && node --check test/run-tracker.mjs && node --check test/dsh-contract.mjs && node --check test/client-ops.mjs && node --check test/packaging.mjs && node --check test/readme-tools.mjs && node --check test/changelog-release.mjs && node --check test/service-plan.mjs && node --check test/service-controller.mjs && node --check test/repo-hygiene.mjs && node --check test/ui/browser.mjs && node --check test/ui/panel.mjs && node --check scripts/market-index.mjs && node --check scripts/release.mjs && node --check scripts/graph-shot.mjs && node --check scripts/contract-if-present.mjs && node --check test/market-index.mjs",
+    "check": "node --check index.js && node --check assets.js && node --check test/assets.mjs && node --check commands.js && node --check session-store.js && node --check run-tracker.js && node --check client.js && node --check projection.js && node --check storage.js && node --check supervisor.js && node --check service.js && node --check desk.js && node --check test/run.mjs && node --check test/host-smoke.mjs && node --check test/desk.mjs && node --check test/commands.mjs && node --check test/session-store.mjs && node --check test/run-tracker.mjs && node --check test/dsh-contract.mjs && node --check test/client-ops.mjs && node --check test/packaging.mjs && node --check test/readme-tools.mjs && node --check test/changelog-release.mjs && node --check test/service-plan.mjs && node --check test/service-controller.mjs && node --check test/repo-hygiene.mjs && node --check test/ui/browser.mjs && node --check test/ui/panel.mjs && node --check scripts/market-index.mjs && node --check scripts/release.mjs && node --check scripts/graph-shot.mjs && node --check scripts/contract-if-present.mjs && node --check test/market-index.mjs",
     "test": "npm run check && node test/run.mjs",
     "contract": "node test/dsh-contract.mjs",
     "ui": "node test/ui/panel.mjs",

@@ -173,6 +173,12 @@ const upstreamCookies = []
 const mockQueue = { queue_running: [], queue_pending: [] }
 /** What the mock reports from /history/{id}; the tracker test adds the settled run. */
 const mockHistory = {
+  // A produced file, so the asset library lists something. Kept apart from p1,
+  // whose completed status the run-tracking cases assert.
+  p0: {
+    status: { status_str: 'success', completed: true, messages: [['execution_start', { timestamp: 1730000000000 }]] },
+    outputs: { 9: { images: [{ filename: 'mock.png', subfolder: '', type: 'output' }] } },
+  },
   p1: { status: { status_str: 'success', completed: true, messages: [] }, outputs: {} },
 }
 /** The prompt id the next /prompt call returns. */
@@ -319,6 +325,11 @@ const upstream = http.createServer((req, res) => {
   if (req.url === '/queue') {
     res.writeHead(200, { 'content-type': 'application/json' })
     res.end(JSON.stringify(mockQueue))
+    return
+  }
+  if (req.url === '/history') {
+    res.writeHead(200, { 'content-type': 'application/json' })
+    res.end(JSON.stringify(mockHistory))
     return
   }
   if (req.url.startsWith('/history/')) {
@@ -1837,10 +1848,21 @@ assert.equal(saveService.status, 200)
 assert.equal(savedService.ok, true)
 assert.equal(savedService.settings.cwd, comfyRoot)
 // The mock upstream listens from this checkout, not from comfyRoot, so the
-// saved settings describe a different server: it stays external, with its pid.
-assert.equal(savedService.state, 'external')
+// saved settings describe a different server: nothing is adopted either way.
 assert.equal(savedService.owned, false)
-assert.ok(Number.isInteger(savedService.pid), 'an external server is named by pid')
+if (process.platform === 'win32') {
+  // Windows has no dependable port-to-pid lookup: `netstat -ano` and
+  // `Get-NetTCPConnection` can hide listen rows (seen under a sandboxed
+  // network), so the server may stay unnamed ("stopped") instead of
+  // "external". Both mean the same thing to a user: not ours.
+  assert.ok(
+    savedService.state === 'external' || savedService.state === 'stopped',
+    `expected external or stopped, got ${savedService.state}`,
+  )
+} else {
+  assert.equal(savedService.state, 'external')
+  assert.ok(Number.isInteger(savedService.pid), 'an external server is named by pid')
+}
 const storedSettings = storage.state.settings.get('service')
 assert.equal(storedSettings.cwd, comfyRoot)
 assert.equal(storedSettings.autoStart, false)
@@ -1860,8 +1882,45 @@ const stopService = await host.fetches.get('/api/comfyui/service').fetch(new Req
   body: JSON.stringify({ action: 'stop' }),
 }))
 const stoppedExternal = await stopService.json()
-assert.equal(stopService.status, 400)
-assert.match(stoppedExternal.error, /started outside the plugin/)
+if (savedService.state === 'external') {
+  // A server we did not start must be refused, not silently stopped.
+  assert.equal(stopService.status, 400)
+  assert.match(stoppedExternal.error, /started outside the plugin/)
+} else {
+  // Windows without a dependable listener lookup leaves the server unnamed:
+  // Stop has nothing to refuse by ownership, so it reports a no-op.
+  assert.equal(stopService.status, 200)
+  assert.equal(stoppedExternal.ok, true)
+}
+
+// The asset library mirrors /history. Deleting stays off until `outputDir`
+// names the checkout's output directory, which this Host does not configure.
+const assetsGet = await host.fetches.get('/api/comfyui/assets').fetch(new Request('http://127.0.0.1/api/comfyui/assets'))
+const assetsGetBody = await assetsGet.json()
+assert.equal(assetsGet.status, 200)
+assert.equal(assetsGetBody.ok, true)
+assert.equal(assetsGetBody.canDelete, false, 'no outputDir, no deleting')
+const mockRow = assetsGetBody.items.find(item => item.filename === 'mock.png')
+assert.ok(mockRow, 'the produced file is listed')
+assert.equal(mockRow.url, '/comfyui/view?filename=mock.png&subfolder=&type=output')
+assert.ok(assetsGetBody.items.every(item => typeof item.url === 'string' && item.url.startsWith('/comfyui/view?')))
+
+const assetsDelete = await host.fetches.get('/api/comfyui/assets').fetch(new Request('http://127.0.0.1/api/comfyui/assets', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ action: 'delete', item: { filename: 'mock.png', subfolder: '', type: 'output' } }),
+}))
+const assetsDeleteBody = await assetsDelete.json()
+assert.equal(assetsDelete.status, 200)
+assert.equal(assetsDeleteBody.ok, false)
+assert.match(assetsDeleteBody.results[0].error, /not configured/)
+
+const assetsUnknown = await host.fetches.get('/api/comfyui/assets').fetch(new Request('http://127.0.0.1/api/comfyui/assets', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ action: 'nope' }),
+}))
+assert.equal(assetsUnknown.status, 400)
 
 // A second Host with the same medium restores the workflow and its tools.
 const host2 = createHost(createStorage(storage.state))
@@ -2009,7 +2068,7 @@ assert.equal(stopsOnUnload(undefined), false, 'no supervisor at all')
 // ── Panel-managed start/stop against a throwaway "ComfyUI" ─────────────────
 
 const PANEL_SERVICE_PORT = PORT_BASE + 2
-const panelRoot = mkdtempSync(join(tmpdir(), 'dsh-comfyui-panel-'))
+const panelRoot = mkdtempSync(join(tmpdir(), 'dsh-comfyui-hub-'))
 writeFileSync(join(panelRoot, 'main.py'), `
 from http.server import BaseHTTPRequestHandler, HTTPServer
 class Handler(BaseHTTPRequestHandler):

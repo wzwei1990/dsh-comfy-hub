@@ -14,6 +14,7 @@ import { spawnSync } from 'node:child_process'
 const LAYERS = [
   ['unit', [
     'test/desk.mjs',
+    'test/assets.mjs',
     'test/service-plan.mjs',
   ]],
   ['module', [

@@ -1,4 +1,4 @@
-# dsh-comfyui-panel
+# dsh-comfyui-hub
 
 This file is for an agent maintaining this repository. A human contributor starts at [CONTRIBUTING.md](CONTRIBUTING.md).
 

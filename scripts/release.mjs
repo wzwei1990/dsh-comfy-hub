@@ -25,7 +25,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(import.meta.dirname, '..')
-const COMPARE = 'https://github.com/Natsubrei/dsh-comfyui-panel/compare/v'
+const COMPARE = 'https://github.com/wzwei1990/dsh-comfyui-hub/compare/v'
 
 /**
  * Today's calendar date in Asia/Shanghai.
