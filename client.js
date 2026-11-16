@@ -3313,16 +3313,28 @@ window.__ModuleLoader__.load({
         const t = ctx.locale.bind(NS)
         deskT = t
         ctx.effect(() => ctx.locale.register(NS, { en, zh }), 'dsh-comfy-hub: dictionaries')
-        // The right sidebar is a tab registry: a body, a title, and one guide
-        // entry on the empty pane. Each carries the conversation's sessionId
-        // through `inject`, so the editor follows the conversation instead of a
-        // desk session of its own.
+        // A tab must be *declared* before its body can matter. The right sidebar
+        // enumerates declarations to build the empty pane's guide, and only a
+        // declared kind can be opened; without this the pane stays empty however
+        // good the body registration is. `priority: 'extension'` keeps a builtin
+        // of the same kind (there is none today) in charge, per the registry rule.
+        ctx.effect(() => ctx.sidebarRightTabs.register({
+          id: PANEL_KEY,
+          kind: PANEL_KEY,
+          priority: 'extension',
+          title: () => t('title'),
+          guide: [{
+            id: 'open',
+            order: 10,
+            title: () => t('title'),
+            description: () => t('description'),
+            icon: PanelIcon,
+          }],
+        }), 'dsh-comfy-hub: tab declaration')
+        // The body and its title strip. Each carries the conversation's
+        // sessionId through `inject`, so the editor follows the conversation
+        // instead of a desk session of its own.
         const face = { locale: NS, inject: sessionId => ({ sessionId, t }) }
-        ctx.effect(() => ctx.slots.inject('sidebar.right.tab.guide.entry', () => ctx.slots.register({
-          name: 'sidebar.right.tab.guide.entry',
-          key: PANEL_KEY,
-          ...face,
-        }, GuideEntry)), 'dsh-comfy-hub: guide entry')
         ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
           name: 'sidebar.right.pane.tab',
           key: PANEL_KEY,
