@@ -3,9 +3,11 @@
 What ComfyUI has already produced, in one list, with one destructive action that
 never leaves the checkout's output directory.
 
-Status: **data layer and host route done**; the panel surface (toolbar button and
-overlay) is the next slice. Everything below is implemented and tested.
-`test/assets.mjs` covers the rules; `test/host-smoke.mjs` covers the route.
+Status: **done end to end** — data layer, host route, and the panel surface (a
+bar button, a thumbnail grid, and a full-bleed preview with previous / next,
+download and delete). `test/assets.mjs` covers the rules; `test/host-smoke.mjs`
+covers the route; `test/client-ops.mjs` covers the grid, the preview and the
+disabled delete.
 
 ## Where the list comes from
 
@@ -80,7 +82,6 @@ Host cannot see (a remote ComfyUI, a container without a host-visible mount).
 
 ## Not implemented yet
 
-- Panel surface: a toolbar button and a thumbnail overlay (the next slice).
 - Batch export of a workflow ZIP (needs the album view first).
 - Tags and favorites: they would need a table in the `dsh_comfyui` domain, and
   nothing needs them yet.

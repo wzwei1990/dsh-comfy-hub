@@ -181,14 +181,39 @@ const off = [['start', true], ['stop', true]]
   assert.equal(result.actions[0].title, en.barUnknown)
 }
 
+// A weight the workflow names but the server does not have is a warning chip
+// beside the state, never a replacement for it: the server is fine, the graph
+// is not.
+{
+  const result = plan(running, {
+    models: {
+      ready: false,
+      missing: [
+        { value: 'x.safetensors', where: 'models/vae' },
+        { value: 'y.bin', where: null },
+      ],
+    },
+  })
+  assert.equal(result.label, en.barRunning, 'the state keeps its own label')
+  assert.equal(result.modelsLabel, '2 weight(s) missing')
+  assert.equal(result.modelsTitle, 'x.safetensors → models/vae\ny.bin', 'a picker with no folder table still names the file')
+}
+
+// Ready, unknown (a check that could not run), and absent all leave the chip
+// off: "ready: null" must never read as a problem.
+{
+  assert.equal(plan(running, { models: { ready: true, missing: [] } }).modelsLabel, '')
+  assert.equal(plan(running, { models: { ready: null, error: 'offline' } }).modelsLabel, '')
+  assert.equal(plan(running).modelsLabel, '')
+}
+
 // Stopped with a directory: Start is live, Stop has nothing to do.
 {
   const result = plan(stopped)
   assert.equal(result.label, en.barStopped)
   assert.equal(result.tone, 'idle')
   assert.deepEqual(matrix(result), [['start', false], ['stop', true]])
-  assert.equal(result.actions[1].title, en.serverStopped)
-}
+  assert.equal(result.actions[1].title, en.serverStopped)}
 
 // Stopped without a directory: Start explains itself instead of firing.
 {
@@ -1461,8 +1486,99 @@ const stage = (service, extra = {}) => overlayPlan({
       .filter(button => typeof button.props.className === 'string'
         && button.props.className.includes('dsh-comfyui-button')
         && button.props['data-action'] !== 'cancel')
-    assert.deepEqual(body.map(button => button.children[0]), [en.serverStart, en.serverStop, en.settings])
+    assert.deepEqual(body.map(button => button.children[0]), [en.serverStart, en.serverStop, en.assets, en.settings])
     assert.equal(body.some(button => button.props['aria-label'] === 'settings'), false, 'no icon-only Settings')
+    assert.equal(body.find(button => button.props['data-action'] === 'assets')?.props['data-tool'], 'assets', 'the asset browser is its own tool button')
+  }
+  // The weight hint is a second chip beside the state; the state keeps its own
+  // label and colour, and the file list lives in the title.
+  {
+    const tree = walk(TopBar({
+      stats: { nodes: 2, links: 1, revision: 3, name: null },
+      syncLabel: '',
+      syncAt: 0,
+      runText: '',
+      previewUrl: '',
+      previewTitle: '',
+      filesTitle: '',
+      run: null,
+      plan: barPlan({
+        status: 'ready',
+        service: { health: true, owned: true, state: 'running', pid: 1 },
+        dir: '/opt/ComfyUI',
+        models: { ready: false, missing: [{ value: 'x.safetensors', where: 'models/vae' }] },
+        t: text,
+      }),
+      serviceOpen: false,
+      t: text,
+      onSync() {},
+      onReload() {},
+      onFit() {},
+      onOpen() {},
+      onService() {},
+      onAction() {},
+      onCancel() {},
+    }))
+    const chips = tree.filter(node => node.props?.className === 'dsh-comfyui-state')
+    const warning = chips.find(chip => chip.children[0] === '1 weight(s) missing')
+    assert.ok(warning, 'the chip is in the bar')
+    assert.equal(warning.props['data-tone'], 'warn')
+    assert.equal(warning.props.title, 'x.safetensors → models/vae')
+    assert.equal(chips.some(chip => chip.children[0] === en.barRunning), true, 'the state chip is still there')
+  }
+  // The asset browser: a grid of produced files, a full-bleed preview, and a
+  // delete control the Host only enables once it knows where the files live.
+  {
+    const { AssetBrowser, assetCaption, lightboxStep } = mod.__ops
+    assert.equal(lightboxStep(-1, 4, 1), -1, 'the grid is not a step target')
+    assert.equal(lightboxStep(0, 4, -1), 0, 'previous at the first file stays put')
+    assert.equal(lightboxStep(3, 4, 1), 3, 'next at the last file stays put')
+    assert.equal(lightboxStep(1, 4, 1), 2)
+    assert.equal(lightboxStep(0, 0, 1), -1, 'an empty list has nothing to show')
+    assert.equal(assetCaption({ filename: 'x.png', seed: 42 }, text), `x.png · ${en.assetSeed.replace('{{seed}}', '42')}`)
+    assert.equal(assetCaption({ filename: 'y.png', seed: null }, text), 'y.png')
+    assert.equal(assetCaption({}, text), '')
+
+    const tree = node => {
+      if (node === null || node === undefined || typeof node !== 'object') return []
+      if (Array.isArray(node)) return node.flatMap(tree)
+      return [node, ...(node.children ?? []).flatMap(tree)]
+    }
+    const base = {
+      items: [
+        { promptId: 'p1', nodeId: '9', filename: 'a.png', subfolder: '', type: 'output', url: '/comfyui/view?filename=a.png' },
+        { promptId: 'p2', nodeId: '9', filename: 'b.png', subfolder: '', type: 'output', url: '/comfyui/view?filename=b.png', seed: 7 },
+      ],
+      canDelete: false,
+      busy: false,
+      message: '',
+      t: text,
+      onOpen() {},
+      onStep() {},
+      onClose() {},
+      onDelete() {},
+    }
+    {
+      const nodes = tree(AssetBrowser({ ...base, index: -1 }))
+      const cells = nodes.filter(node => node.props?.['data-action'] === 'open-asset')
+      assert.equal(cells.length, 2, 'one cell per produced file')
+      assert.equal(nodes.some(node => node.props?.['data-action'] === 'delete-asset'), false, 'the grid has no delete')
+      assert.equal(nodes.filter(node => node.type === 'img').length, 2)
+    }
+    {
+      const nodes = tree(AssetBrowser({ ...base, index: 1 }))
+      const del = nodes.find(node => node.props?.['data-action'] === 'delete-asset')
+      assert.equal(del?.props.disabled, true, 'no output folder, no delete')
+      assert.equal(del?.props.title, en.assetDeleteHint, 'the reason travels with the control')
+      const caption = nodes.find(node => node.props?.className === 'dsh-comfyui-lightbox-caption')
+      assert.equal(caption?.children[0], `b.png · ${en.assetSeed.replace('{{seed}}', '7')}`)
+    }
+    {
+      const nodes = tree(AssetBrowser({ ...base, index: 1, canDelete: true }))
+      const del = nodes.find(node => node.props?.['data-action'] === 'delete-asset')
+      assert.equal(del?.props.disabled, false)
+      assert.equal(del?.props.title, en.assetDelete)
+    }
   }
   {
     const tree = render(running)

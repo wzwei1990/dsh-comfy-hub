@@ -11,6 +11,34 @@ the version bump.
 
 ## [Unreleased]
 
+### Added
+
+- The panel browses what ComfyUI produced: a bar button opens a grid of the
+  output files, and choosing one opens a full-bleed preview with previous /
+  next, download and delete. Delete stays disabled, with the reason in its
+  tooltip, until an output folder is configured — the Host refuses to delete a
+  file it cannot place. Every row carries the sampler seed when the run
+  recorded one, so a picture can be repeated.
+
+- `comfyui_status.models` names every workflow picker that points at a weight
+  the server does not have, with the folder the file belongs in
+  (`models/diffusion_models`, `models/vae`, `models/text_encoders`, …). The
+  rule compares the picker's value with its `/object_info` choice list instead
+  of a table of loader classes, so custom-node loaders are covered and a new
+  loader kind needs no code. `ready: null` means the check could not run (no
+  sync, or `/object_info` unreachable) rather than "everything is installed".
+- The panel's bar shows that report as a warning chip (`缺 2 个模型` /
+  `2 weight(s) missing`) beside the state chip, with the file → folder pairs in
+  its tooltip. The state chip keeps its own label and colour.
+
+### Changed
+
+- Verified against ComfyUI frontend **1.58.5** (ComfyUI 0.45.2). Reads, widget
+  edits and the panel screenshot were checked live, so a stock 1.58.5 install
+  no longer reports the `frontend 1.58.5 is not the verified 1.57.1` notice.
+  The internal surfaces in `docs/comfyui-bridge.md` still answer under their
+  old names.
+
 ## [0.10.1] - 2026-11-09
 
 ### Added

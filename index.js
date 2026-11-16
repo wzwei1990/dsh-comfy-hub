@@ -28,6 +28,7 @@ import { digestLine, layoutReport, projectFromWorkflow } from './projection.js'
 import { assetUrl, collectAssets, deleteAsset } from './assets.js'
 import { createWorkflowStore } from './storage.js'
 import { createServiceController, frontendReport } from './service.js'
+import { missingWeights } from './weights.js'
 import { createCommandChannel } from './commands.js'
 import { createSessionStore, validWorkflowName } from './session-store.js'
 import { createRunTracker, queueHas, TERMINAL_RUN_STATUSES } from './run-tracker.js'
@@ -366,7 +367,7 @@ export function apply(ctx, rawConfig = {}) {
       if (state === undefined) {
         return json({ ok: true, found: false, sessionId })
       }
-      return json({ ok: true, found: true, ...summary(state) })
+      return json({ ok: true, found: true, ...summary(state), models: await weightsReport(state) })
     }
     let body
     try {
@@ -402,6 +403,25 @@ export function apply(ctx, rawConfig = {}) {
       // The editor's open tabs, which the synced workflow is only one of. The
       // state POST returns them too, so the panel's own bar can name the tab.
       tabs: state.tabs ?? [],
+    }
+  }
+
+  /**
+   * Which weights the synced workflow names that the server does not have.
+   *
+   * `null` means there is nothing to judge — no sync in this session, or a
+   * `/object_info` that could not be read; `ready` is then also null so a reader
+   * never mistakes "unknown" for "fine".
+   *
+   * @param {any} state - the session's mirrored workflow, or undefined.
+   * @returns {Promise<null | {ready: boolean | null, checked?: number, missing?: any[], error?: string}>} the report.
+   */
+  async function weightsReport(state) {
+    if (state === undefined || state.semantic === null) return null
+    try {
+      return { ...missingWeights(state.semantic, await objectInfo()) }
+    } catch (error) {
+      return { ready: null, error: error instanceof Error ? error.message : String(error) }
     }
   }
 
@@ -793,6 +813,9 @@ export function apply(ctx, rawConfig = {}) {
         subfolder: typeof row?.subfolder === 'string' ? row.subfolder : '',
         type: typeof row?.type === 'string' ? row.type : '',
         createdAt: null,
+        // A delete only needs what addresses the file; the seed is not part of
+        // the path, so it stays null here.
+        seed: null,
       }
       const outcome = deleteAsset(item, config.outputDir)
       const error = 'error' in outcome ? outcome.error : null
@@ -1043,6 +1066,7 @@ export function apply(ctx, rawConfig = {}) {
             persistence: persistence(),
             service: service.snapshot(),
             frontend: frontendReport(health.ok === true ? health.data : null),
+            models: await weightsReport(state),
             diagnostics: layerDiagnostics(sessionId, health),
           }, null, 2),
         }

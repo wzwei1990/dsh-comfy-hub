@@ -154,8 +154,17 @@ export function discoverComfyUi({
   return { cwd: null, candidates }
 }
 
-/** The ComfyUI frontend build this panel was verified against. */
-export const VERIFIED_FRONTEND = '1.57.1'
+/**
+ * The ComfyUI frontend build this panel was verified against.
+ *
+ * Re-verified on 1.58.5 (ComfyUI 0.45.2, frontend package 1.58.5) against a
+ * live instance: the graph read back through the projection, a `set_widget`
+ * edit landed on the canvas and read back corrected, and the panel screenshot
+ * returned the graph as rendered. A frontend upgrade replaces the internal
+ * surfaces listed in `docs/comfyui-bridge.md`, so re-check those three before
+ * moving this value again.
+ */
+export const VERIFIED_FRONTEND = '1.58.5'
 
 /**
  * The interpreter the panel will spawn for a checkout.

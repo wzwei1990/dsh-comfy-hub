@@ -99,10 +99,10 @@ try {
   assert.equal(installedFrontendVersion({
     system: {
       comfy_package_versions: [
-        { name: 'comfyui-frontend-package', installed: '1.57.1', required: '1.57.1' },
+        { name: 'comfyui-frontend-package', installed: VERIFIED_FRONTEND, required: VERIFIED_FRONTEND },
       ],
     },
-  }), '1.57.1')
+  }), VERIFIED_FRONTEND)
 
   const match = frontendReport({
     system: {

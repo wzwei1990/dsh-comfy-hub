@@ -36,7 +36,7 @@ window.__ModuleLoader__.load({
     const COMMAND_POLL_URL = '/api/comfyui/commands/poll'
     const COMMAND_RESULT_URL = '/api/comfyui/commands/result'
     const SERVICE_URL = '/api/comfyui/service'
-
+    const ASSETS_URL = '/api/comfyui/assets'
     const en = {
       title: 'Comfy Workbench',
       description: 'ComfyUI, shared with the model',
@@ -99,6 +99,18 @@ window.__ModuleLoader__.load({
       barStarting: 'Starting',
       barFailed: 'Start failed',
       barUnknown: 'Checking',
+      modelsMissing: '{{count}} weight(s) missing',
+      assets: 'Assets',
+      assetsTitle: 'Images and videos this ComfyUI produced',
+      assetsEmpty: 'Nothing produced yet.',
+      assetsLoading: 'Reading ComfyUI output…',
+      assetSeed: 'seed {{seed}}',
+      assetDownload: 'Download',
+      assetDelete: 'Delete',
+      assetDeleteHint: 'Set the ComfyUI output folder in Settings first: the plugin will not delete a file it cannot place.',
+      assetDeleteFailed: 'Delete failed',
+      assetPrev: 'Previous',
+      assetNext: 'Next',
       assistant: 'Assistant',
       assistantClose: 'Collapse',
       assistantNew: 'New',
@@ -169,6 +181,18 @@ window.__ModuleLoader__.load({
       barStarting: '启动中',
       barFailed: '启动失败',
       barUnknown: '检查中',
+      modelsMissing: '缺 {{count}} 个模型',
+      assets: '资产',
+      assetsTitle: '这台 ComfyUI 产出的图片和视频',
+      assetsEmpty: '还没有产出。',
+      assetsLoading: '正在读取 ComfyUI 输出…',
+      assetSeed: 'seed {{seed}}',
+      assetDownload: '下载',
+      assetDelete: '删除',
+      assetDeleteHint: '先在「设置」里填写 ComfyUI 的 output 目录：定位不到的文件，插件不会删除。',
+      assetDeleteFailed: '删除失败',
+      assetPrev: '上一张',
+      assetNext: '下一张',
       assistant: '助手',
       assistantClose: '收起',
       assistantNew: '新建',
@@ -411,6 +435,51 @@ window.__ModuleLoader__.load({
         border-color: var(--dsw-alias-state-error-primary);
       }
       .dsh-comfyui-dialog-layer { position: absolute; inset: 0; z-index: 5; }
+      /* The asset browser: a grid of what ComfyUI produced. Above the dialog
+         layer so a delete refusal stays readable, below nothing else. */
+      .dsh-comfyui-assets {
+        position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+        box-sizing: border-box; z-index: 30;
+        display: flex; flex-direction: column; gap: 10px;
+        width: min(860px, calc(100% - 48px)); max-height: calc(100% - 96px);
+        padding: 14px;
+        border: .5px solid var(--line, var(--dsw-alias-border-l1));
+        border-radius: var(--r-lg, 16px);
+        background: var(--card, var(--dsw-alias-bg-layer-1));
+        overflow: hidden;
+      }
+      .dsh-comfyui-asset-grid {
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px;
+        overflow: auto; padding: 2px; min-height: 0;
+      }
+      .dsh-comfyui-asset-cell {
+        display: flex; flex-direction: column; gap: 0; padding: 0;
+        border: .5px solid var(--line, var(--dsw-alias-border-l1)); border-radius: 10px;
+        background: var(--card, var(--dsw-alias-bg-layer-1));
+        cursor: zoom-in; overflow: hidden; color: inherit; font: inherit;
+      }
+      .dsh-comfyui-asset-cell img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+      .dsh-comfyui-asset-name {
+        padding: 4px 6px; font-size: 11px; line-height: 14px; color: var(--ink2);
+        text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      }
+      .dsh-comfyui-lightbox {
+        position: absolute; inset: 0; z-index: 40; display: flex;
+        align-items: center; justify-content: center; padding: 24px;
+        background: color-mix(in srgb, #000 78%, transparent);
+      }
+      .dsh-comfyui-lightbox-img { max-width: 100%; max-height: 100%; object-fit: contain; }
+      .dsh-comfyui-lightbox-close { position: absolute; top: 10px; right: 12px; }
+      .dsh-comfyui-lightbox-bar {
+        position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+        display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+        border-radius: 12px; border: .5px solid var(--line, var(--dsw-alias-border-l1));
+        background: var(--card, var(--dsw-alias-bg-layer-1));
+      }
+      .dsh-comfyui-lightbox-caption {
+        max-width: 40ch; font-size: 12px; color: var(--ink2);
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      }
       .dsh-comfyui-sheet {
         /* Same glass and radius as the pill it grows out of: a panel control,
            not a modal dropped on top of the canvas. */
@@ -616,7 +685,7 @@ window.__ModuleLoader__.load({
      * pure function means the interesting part (which button, enabled or not,
      * and why) is covered by test/client-ops.mjs instead of only by eye.
      */
-    function barPlan({ status, service, busy = false, dir = '', t }) {
+    function barPlan({ status, service, busy = false, dir = '', models = null, t }) {
       const known = service !== null && service !== undefined
       const healthy = known && service.health === true
       const owned = known && service.owned === true
@@ -689,7 +758,143 @@ window.__ModuleLoader__.load({
         },
       ]
 
-      return { tone, label, chipTitle, actions, healthy, owned }
+      // A picker naming a file the server does not have is a warning on the bar,
+      // not an error: the run itself fails loudly, and the value of the hint is
+      // naming the file and the folder before the user hits it.
+      const missing = Array.isArray(models?.missing) ? models.missing : []
+      const modelsLabel = missing.length === 0
+        ? ''
+        : t('modelsMissing').replace('{{count}}', String(missing.length))
+      const modelsTitle = missing
+        .map(entry => (typeof entry.where === 'string' && entry.where.length > 0
+          ? `${entry.value} → ${entry.where}`
+          : String(entry.value)))
+        .join('\n')
+
+      return { tone, label, chipTitle, actions, healthy, owned, modelsLabel, modelsTitle }
+    }
+
+    /**
+     * Where a lightbox step lands, clamped to the assets that exist.
+     *
+     * @param {number} index - the current index, `-1` while the grid shows.
+     * @param {number} count - how many assets are listed.
+     * @param {number} delta - `+1` next, `-1` previous.
+     * @returns {number} the index to show; `-1` keeps the grid.
+     */
+    function lightboxStep(index, count, delta) {
+      if (count <= 0 || index < 0) return -1
+      const next = index + delta
+      if (next < 0) return 0
+      if (next >= count) return count - 1
+      return next
+    }
+
+    /**
+     * The caption under a previewed asset: the file name, and the seed when the
+     * run recorded one — the two facts a user needs to make the picture again.
+     *
+     * @param {{ filename?: string, seed?: number | null }} item - the asset row.
+     * @param {(key: string) => string} t - the bound dictionary.
+     * @returns {string} the caption line.
+     */
+    function assetCaption(item, t) {
+      const name = typeof item?.filename === 'string' ? item.filename : ''
+      const seed = typeof item?.seed === 'number' ? item.seed : null
+      if (seed === null) return name
+      return `${name} · ${t('assetSeed').replace('{{seed}}', String(seed))}`
+    }
+
+    /**
+     * The asset browser: a grid of what ComfyUI produced, and a full-bleed
+     * preview for one of them. The delete control is disabled, with the reason
+     * in its tooltip, until an output folder is configured — the Host refuses
+     * to delete a file it cannot place, and the panel says so before the click.
+     *
+     * @param {object} props - the rows, the open index, and the handlers.
+     * @returns {any} the overlay.
+     */
+    function AssetBrowser({ items, canDelete, index, busy, message, t, onOpen, onStep, onClose, onDelete }) {
+      const list = Array.isArray(items) ? items : []
+      if (index >= 0 && index < list.length) {
+        const item = list[index]
+        return h('div', { className: 'dsh-comfyui-lightbox', role: 'dialog', 'aria-label': t('assets') },
+          h('button', {
+            className: 'dsh-comfyui-button dsh-comfyui-icon dsh-comfyui-lightbox-close',
+            type: 'button',
+            title: t('close'),
+            'aria-label': t('close'),
+            onClick: onClose,
+          }, '\u00d7'),
+          h('img', { className: 'dsh-comfyui-lightbox-img', src: item.url, alt: item.filename }),
+          h('div', { className: 'dsh-comfyui-lightbox-bar' },
+            h('button', {
+              className: 'dsh-comfyui-button',
+              type: 'button',
+              title: t('assetPrev'),
+              'aria-label': t('assetPrev'),
+              disabled: index === 0,
+              onClick: () => onStep(-1),
+            }, '\u2039'),
+            h('span', { className: 'dsh-comfyui-lightbox-caption' }, assetCaption(item, t)),
+            h('button', {
+              className: 'dsh-comfyui-button',
+              type: 'button',
+              title: t('assetNext'),
+              'aria-label': t('assetNext'),
+              disabled: index === list.length - 1,
+              onClick: () => onStep(1),
+            }, '\u203a'),
+            h('a', {
+              className: 'dsh-comfyui-button',
+              href: item.url,
+              download: item.filename,
+              title: t('assetDownload'),
+            }, t('assetDownload')),
+            h('button', {
+              className: 'dsh-comfyui-button',
+              'data-action': 'delete-asset',
+              type: 'button',
+              disabled: busy || !canDelete,
+              title: canDelete ? t('assetDelete') : t('assetDeleteHint'),
+              onClick: () => onDelete(item),
+            }, t('assetDelete')),
+            message === '' ? null : h('span', { className: 'dsh-comfyui-sheet-message' }, message),
+          ),
+        )
+      }
+      return h('div', {
+        className: 'dsh-comfyui-dialog-layer',
+        onMouseDown: event => { if (event.target === event.currentTarget) onClose() },
+      },
+        h('div', { className: 'dsh-comfyui-assets', role: 'dialog', 'aria-label': t('assets') },
+          h('div', { className: 'dsh-comfyui-sheet-head' },
+            h('strong', null, t('assets')),
+            h('button', {
+              className: 'dsh-comfyui-button dsh-comfyui-icon',
+              type: 'button',
+              title: t('close'),
+              'aria-label': t('close'),
+              onClick: onClose,
+            }, '\u00d7'),
+          ),
+          list.length === 0
+            ? h('div', { className: 'dsh-comfyui-notice' }, t('assetsEmpty'))
+            : h('div', { className: 'dsh-comfyui-asset-grid' },
+              list.map((item, at) => h('button', {
+                key: `${item.promptId}:${item.nodeId}:${item.filename}`,
+                className: 'dsh-comfyui-asset-cell',
+                'data-action': 'open-asset',
+                type: 'button',
+                title: assetCaption(item, t),
+                onClick: () => onOpen(at),
+              },
+                h('img', { src: item.url, alt: item.filename, loading: 'lazy' }),
+                h('span', { className: 'dsh-comfyui-asset-name' }, item.filename),
+              )),
+            ),
+        ),
+      )
     }
 
     // A ComfyUI that never hands over `comfyAPI.app` looks exactly like a slow
@@ -841,7 +1046,7 @@ window.__ModuleLoader__.load({
      * @param {object} props - the stats, the run, the plan, and the handlers.
      * @returns {any} the bar.
      */
-    function TopBar({ stats, syncLabel, syncAt, runText, previewUrl, previewTitle, filesTitle, run, plan, serviceOpen, onService, onAction, onCancel, t }) {
+    function TopBar({ stats, syncLabel, syncAt, runText, previewUrl, previewTitle, filesTitle, run, plan, serviceOpen, assetsCount = 0, onAssets, onService, onAction, onCancel, t }) {
       const counts = t('stats')
         .replace('{{nodes}}', String(stats.nodes))
         .replace('{{links}}', String(stats.links))
@@ -867,6 +1072,11 @@ window.__ModuleLoader__.load({
         },
         h('span', { className: 'dsh-comfyui-dot', 'data-status': plan.tone }),
         h('span', { className: 'dsh-comfyui-state', 'data-tone': plan.tone }, plan.label),
+        plan.modelsLabel === '' ? null : h('span', {
+          className: 'dsh-comfyui-state',
+          'data-tone': 'warn',
+          title: plan.modelsTitle,
+        }, plan.modelsLabel),
         runText === '' ? null : h('span', {
           className: 'dsh-comfyui-run',
           title: filesTitle === '' ? runText : filesTitle,
@@ -888,6 +1098,17 @@ window.__ModuleLoader__.load({
             title: action.title,
             onClick: () => onAction(action.action),
           }, action.label)),
+          // Assets sit beside the two lifecycle commands: the output of a run
+          // is the thing a user reaches for next.
+          h('button', {
+            key: 'assets',
+            className: 'dsh-comfyui-button',
+            'data-action': 'assets',
+            'data-tool': 'assets',
+            type: 'button',
+            title: t('assetsTitle'),
+            onClick: onAssets,
+          }, `${t('assets')}${assetsCount > 0 ? ` ${assetsCount}` : ''}`),
           h('span', { className: 'dsh-comfyui-bar-sep', 'aria-hidden': 'true' }),
           // Words, not a gear: it sits in the same row as the two commands, so
           // it reads as one of them.
@@ -2319,6 +2540,15 @@ window.__ModuleLoader__.load({
       const serviceDraftRef = useRef({ loaded: false })
       const lastServiceHealthRef = useRef(null)
       const [service, setService] = useState(null)
+      /** Weights the synced workflow names that the server does not have. */
+      const [models, setModels] = useState(null)
+      /** ComfyUI's output, newest first, plus whether the Host may delete it. */
+      const [assetItems, setAssetItems] = useState([])
+      const [assetsCanDelete, setAssetsCanDelete] = useState(false)
+      const [assetsOpen, setAssetsOpen] = useState(false)
+      const [assetIndex, setAssetIndex] = useState(-1)
+      const [assetBusy, setAssetBusy] = useState(false)
+      const [assetMessage, setAssetMessage] = useState('')
       const [serviceOpen, setServiceOpen] = useState(false)
       const [serviceCwd, setServiceCwd] = useState('')
       const [serviceAutoStart, setServiceAutoStart] = useState(false)
@@ -2400,6 +2630,78 @@ window.__ModuleLoader__.load({
           // The Host may be restarting; the next poll retries.
         }
       }, [])
+
+      /**
+       * The weight check rides the same poll as the service: it only changes
+       * when the graph does, and one GET of the session state carries it.
+       */
+      const loadModels = useCallback(async () => {
+        try {
+          const response = await fetch(`${STATE_URL}?sessionId=${encodeURIComponent(sessionId)}`)
+          if (!response.ok) return
+          const data = await response.json().catch(() => null)
+          if (data?.ok !== true || data.found !== true) return
+          setModels(data.models ?? null)
+        } catch {
+          // Same as the service poll: the Host may be restarting.
+        }
+      }, [sessionId])
+
+      /**
+       * Read what ComfyUI produced. Called when the browser opens and again
+       * after a delete, so the grid never shows a row the Host already removed.
+       * @returns {Promise<boolean>} whether the list was refreshed.
+       */
+      const loadAssets = useCallback(async () => {
+        try {
+          const response = await fetch(ASSETS_URL)
+          if (!response.ok) return false
+          const data = await response.json().catch(() => null)
+          if (data?.ok !== true) return false
+          setAssetItems(Array.isArray(data.items) ? data.items : [])
+          setAssetsCanDelete(data.canDelete === true)
+          return true
+        } catch {
+          return false
+        }
+      }, [])
+
+      const openAssets = useCallback(() => {
+        setAssetMessage('')
+        setAssetIndex(-1)
+        setAssetsOpen(true)
+        void loadAssets()
+      }, [loadAssets])
+
+      /**
+       * Delete one produced file. The Host owns the guardrails (a configured
+       * output folder, a plain filename, containment); the panel only asks.
+       * @param {{ filename: string, subfolder: string, type: string, promptId: string, nodeId: string }} item - the row.
+       */
+      const deleteAssetHere = useCallback(async (item) => {
+        setAssetBusy(true)
+        setAssetMessage('')
+        try {
+          const response = await fetch(ASSETS_URL, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ action: 'delete', item }),
+          })
+          const data = await response.json().catch(() => ({}))
+          const refusal = Array.isArray(data?.results)
+            ? data.results.find(result => result?.ok !== true && typeof result?.error === 'string')
+            : null
+          const failed = data?.ok !== true
+            || Array.isArray(data?.results) && data.results.some(result => result?.ok !== true)
+          if (failed) throw new Error(refusal?.error ?? data?.error ?? `HTTP ${response.status}`)
+          setAssetIndex(-1)
+          await loadAssets()
+        } catch (error) {
+          setAssetMessage(`${t('assetDeleteFailed')}: ${error instanceof Error ? error.message : String(error)}`)
+        } finally {
+          setAssetBusy(false)
+        }
+      }, [loadAssets, t])
 
       const serviceAction = useCallback(async (action) => {
         setServiceBusy(true)
@@ -2822,6 +3124,21 @@ window.__ModuleLoader__.load({
         }
       }, [loadService, servicePeriod])
 
+      // The weight report follows the graph, so it gets its own cadence: the
+      // service poll is deliberately 30 s once ComfyUI is healthy, and a hint
+      // that arrives half a minute after the edit may as well not arrive.
+      useEffect(() => {
+        let disposed = false
+        void loadModels()
+        const timer = setInterval(() => {
+          if (!disposed && document.visibilityState === 'visible') void loadModels()
+        }, 5000)
+        return () => {
+          disposed = true
+          clearInterval(timer)
+        }
+      }, [loadModels])
+
       // Remounting, not navigating: ComfyUI arms a beforeunload guard while the
       // workflow has unsaved changes, and assigning `src` makes the browser ask
       // "leave this page?" about a reload the user never asked for. Replacing
@@ -2906,7 +3223,7 @@ window.__ModuleLoader__.load({
       // The lifecycle switch lives on the pill; this dialog is configuration and
       // diagnostics, so there is exactly one place that decides whether Start is
       // clickable. It floats over the canvas instead of taking a row from it.
-      const plan = barPlan({ status, service, busy: serviceBusy, dir: serviceCwd, t })
+      const plan = barPlan({ status, service, busy: serviceBusy, dir: serviceCwd, models, t })
       const stage = overlayPlan({ status, service, bootSeconds, dir: serviceCwd, t })
       const dir = serviceCwd.trim()
       const notOwnedHint = plan.healthy && !plan.owned ? t('serverExternalHint') : ''
@@ -2986,7 +3303,9 @@ window.__ModuleLoader__.load({
           run,
           plan,
           serviceOpen,
+          assetsCount: assetItems.length,
           t,
+          onAssets: openAssets,
           onService: () => setServiceOpen(current => !current),
           onAction: action => { void serviceAction(action) },
           onCancel: () => { void cancelRun() },
@@ -2998,6 +3317,18 @@ window.__ModuleLoader__.load({
         // Explicit-only: an unhealthy upstream must not force this open, and it
         // floats, so opening it never resizes the canvas.
         serviceOpen ? serviceDialog : null,
+        assetsOpen ? h(AssetBrowser, {
+          items: assetItems,
+          canDelete: assetsCanDelete,
+          index: assetIndex,
+          busy: assetBusy,
+          message: assetMessage,
+          t,
+          onOpen: at => { setAssetMessage(''); setAssetIndex(at) },
+          onStep: delta => setAssetIndex(current => lightboxStep(current, assetItems.length, delta)),
+          onClose: () => { setAssetsOpen(false); setAssetIndex(-1) },
+          onDelete: item => { void deleteAssetHere(item) },
+        }) : null,
         h('div', { className: 'dsh-comfyui-stage' },
           h('iframe', {
             key: frameKey,
@@ -3332,7 +3663,7 @@ window.__ModuleLoader__.load({
       inject: ['slots', 'locale', 'sidebarRight', 'sidebarRightTabs'],
       // Editor operations, dictionaries, and the bar/stage rules, exposed for
       // test/client-ops.mjs. The Host loader reads only `inject` and `apply`.
-      __ops: { applyOperation, captureGraph, applyWorkflowGraph, loadWorkflow, switchTab, closeTab, readTabs, tabLabel, coerceWidgetValue, frontendClientId, panelApp, workflowNameFromEditor, bindWorkflowLabel, mapApiEvent, relayEditorEvents, readPreview, progressSummary, applyRunEvent, runLabel, cancelLabel, TopBar, barPlan, overlayPlan, servicePollMs, StageOverlay, projectGraph, fitCanvas, viewShowsAll, describeOperation, en, zh, createSync },
+      __ops: { applyOperation, captureGraph, applyWorkflowGraph, loadWorkflow, switchTab, closeTab, readTabs, tabLabel, coerceWidgetValue, frontendClientId, panelApp, workflowNameFromEditor, bindWorkflowLabel, mapApiEvent, relayEditorEvents, readPreview, progressSummary, applyRunEvent, runLabel, cancelLabel, TopBar, barPlan, overlayPlan, servicePollMs, StageOverlay, AssetBrowser, assetCaption, lightboxStep, projectGraph, fitCanvas, viewShowsAll, describeOperation, en, zh, createSync },
       apply(ctx) {
         const t = ctx.locale.bind(NS)
         deskT = t

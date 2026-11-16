@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { apply, applySeedControls, collectOutputImages, outputImageMediaType, redactCookieHeader, redactRawHeaderPairs } from '../index.js'
 import { createSupervisor } from '../supervisor.js'
-import { stopsOnUnload } from '../service.js'
+import { stopsOnUnload, VERIFIED_FRONTEND } from '../service.js'
 
 
 /**
@@ -176,6 +176,8 @@ const mockHistory = {
   // A produced file, so the asset library lists something. Kept apart from p1,
   // whose completed status the run-tracking cases assert.
   p0: {
+    // The API prompt the run recorded, so the asset row can carry its seed.
+    prompt: { 7: { class_type: 'KSampler', inputs: { seed: 1234567 } } },
     status: { status_str: 'success', completed: true, messages: [['execution_start', { timestamp: 1730000000000 }]] },
     outputs: { 9: { images: [{ filename: 'mock.png', subfolder: '', type: 'output' }] } },
   },
@@ -184,7 +186,7 @@ const mockHistory = {
 /** The prompt id the next /prompt call returns. */
 let promptIdToReturn = 'p1'
 /** The frontend version the mock /system_stats reports; one test changes it. */
-let frontendVersionToReport = '1.57.1'
+let frontendVersionToReport = VERIFIED_FRONTEND
 /** Query parameters the mock received on /view, newest last. */
 const viewRequests = []
 /** A real 1x1 PNG, so the attachment stand-in receives decodable bytes. */
@@ -250,7 +252,7 @@ const upstream = http.createServer((req, res) => {
       system: {
         comfyui_version: '0.42.0',
         comfy_package_versions: [
-          { name: 'comfyui-frontend-package', installed: frontendVersionToReport, required: '1.57.1' },
+          { name: 'comfyui-frontend-package', installed: frontendVersionToReport, required: VERIFIED_FRONTEND },
         ],
       },
     }))
@@ -304,6 +306,15 @@ const upstream = http.createServer((req, res) => {
         input: { required: { model: ['MODEL', {}], seed: ['INT', {}], steps: ['INT', {}] } },
         output: ['LATENT'],
         output_name: ['LATENT'],
+      },
+      // A picker whose choice list is the files on disk: the synced workflow
+      // names qwen.safetensors, and only on_disk.safetensors is installed, so
+      // `comfyui_status.models` has one missing weight to report.
+      UNETLoader: {
+        category: 'loaders',
+        input: { required: { unet_name: [['on_disk.safetensors'], {}] } },
+        output: ['MODEL'],
+        output_name: ['MODEL'],
       },
     }))
     return
@@ -478,7 +489,12 @@ const got = await host.fetches.get('/api/comfyui/state').fetch(
   new Request('http://127.0.0.1/api/comfyui/state?sessionId=s1'),
 )
 assert.equal(got.status, 200)
-assert.equal((await got.json()).revision, 1)
+const gotBody = await got.json()
+assert.equal(gotBody.revision, 1)
+// The panel's weight hint rides this GET, so the report travels with the state
+// instead of making the panel ask a second question.
+assert.equal(gotBody.models.ready, false, 's1 names qwen.safetensors while only on_disk.safetensors is installed')
+assert.equal(gotBody.models.missing[0].where, 'models/diffusion_models')
 
 // A forced re-sync of identical content must not invent a new revision.
 const resync = await host.fetches.get('/api/comfyui/state').fetch(new Request(
@@ -666,7 +682,19 @@ const status = parse(await s1.tools.get('comfyui_status').execute({}, exec))
 assert.equal(status.connected, true)
 assert.equal(status.panelConnected, false)
 assert.equal(status.frontend.status, 'verified')
-assert.equal(status.frontend.installed, '1.57.1')
+assert.equal(status.frontend.installed, VERIFIED_FRONTEND)
+
+// The weight check names the file and the folder, which is what a user needs
+// to fix it — the raw loader error only says "not found".
+assert.equal(status.models.ready, false)
+assert.equal(status.models.checked, 1, 'only unet_name is a file picker in this workflow')
+assert.deepEqual(status.models.missing[0], {
+  nodeId: 4,
+  classType: 'UNETLoader',
+  input: 'unet_name',
+  value: 'qwen.safetensors',
+  where: 'models/diffusion_models',
+})
 
 // Not connected is the first-use state: the panel row names it and carries the
 // next step, while every other layer is still readable.
@@ -692,10 +720,10 @@ try {
   const frontend = diagnosticRow(mismatch, 'frontend')
   assert.equal(frontend.ok, false)
   assert.match(frontend.detail, /1\.60\.0/)
-  assert.match(frontend.action, /1\.57\.1/)
+  assert.ok(frontend.action.includes(VERIFIED_FRONTEND), 'the action names the verified version')
   assert.equal(diagnosticRow(mismatch, 'upstream').ok, true, 'the upstream still answers')
 } finally {
-  frontendVersionToReport = '1.57.1'
+  frontendVersionToReport = VERIFIED_FRONTEND
 }
 
 const read = parse(await s1.tools.get('comfyui_graph_read').execute({}, exec))
@@ -1276,7 +1304,7 @@ assert.equal(healthy.diagnostics.length, 7)
 for (const row of healthy.diagnostics) assert.equal(row.ok, true, `${row.layer} should be ok`)
 assert.equal(diagnosticRow(healthy, 'panel').ok, true)
 assert.equal(diagnosticRow(healthy, 'commandChannel').ok, true)
-assert.match(diagnosticRow(healthy, 'frontend').detail, /verified frontend 1\.57\.1/)
+assert.ok(diagnosticRow(healthy, 'frontend').detail.includes(`verified frontend ${VERIFIED_FRONTEND}`))
 assert.equal(healthy.diagnostics.some(row => row.warn === true), false, 'a fully healthy report has no warnings')
 const editPromise = s1.tools.get('comfyui_edit').execute({ operations: [{ op: 'set_widget', id: 7, name: 'steps', value: 6 }] }, exec)
 const polled = await (await pollPromise).json()
@@ -1903,6 +1931,7 @@ assert.equal(assetsGetBody.canDelete, false, 'no outputDir, no deleting')
 const mockRow = assetsGetBody.items.find(item => item.filename === 'mock.png')
 assert.ok(mockRow, 'the produced file is listed')
 assert.equal(mockRow.url, '/comfyui/view?filename=mock.png&subfolder=&type=output')
+assert.equal(mockRow.seed, 1234567, 'the row carries the seed the prompt recorded')
 assert.ok(assetsGetBody.items.every(item => typeof item.url === 'string' && item.url.startsWith('/comfyui/view?')))
 
 const assetsDelete = await host.fetches.get('/api/comfyui/assets').fetch(new Request('http://127.0.0.1/api/comfyui/assets', {

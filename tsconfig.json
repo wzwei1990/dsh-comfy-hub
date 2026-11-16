@@ -17,6 +17,7 @@
     "types/**/*.d.ts",
     "index.js",
     "assets.js",
+    "weights.js",
     "commands.js",
     "session-store.js",
     "run-tracker.js",

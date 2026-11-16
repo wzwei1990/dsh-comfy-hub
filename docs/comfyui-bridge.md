@@ -6,8 +6,10 @@ command registry. All three are frontend internals, not a published API, so this
 file records what the plugin relies on, why, and how to re-derive it after a
 frontend upgrade.
 
-Verified against **comfyui-frontend 1.57.1** (ComfyUI serving
-`.venv/lib/python3.*/site-packages/comfyui_frontend_package/static/assets/`).
+Verified against **comfyui-frontend 1.58.5** (ComfyUI 0.45.2, serving
+`.venv/lib/python3.*/site-packages/comfyui_frontend_package/static/assets/`):
+reads, widget edits and the panel screenshot were all checked live on that
+pair, and the three surfaces below still answer under their 1.57.1 names.
 When `/system_stats` reports another `comfyui-frontend-package` version, the
 service route sets `frontend.status` to `mismatch` and the panel shows a notice.
 It does not refuse to load. A body that omits the version is `unreported`, not a mismatch.
@@ -135,7 +137,7 @@ python3 -c "t=open('executionErrorStore-AFzyih5Y.js').read(); i=t.find('openWork
 Three names answer most questions; match the stem, not the hash, and re-read
 the stems after an upgrade:
 
-| Entry | It is | Where in 1.57.1 |
+| Entry | It is | Where in 1.58.5 |
 | --- | --- | --- |
 | `activeWorkflow` / `openWorkflows` | the workflow store, the chunk that returns both keys | `executionErrorStore-*.js` |
 | `loadGraphData(` | the graph loader; its first four arguments are `(graph, clean, restore, workflow)` | `app-*.js` |

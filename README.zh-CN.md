@@ -118,7 +118,7 @@ Panel 列的 **需打开** 表示该会话必须打开面板，**可关闭** 表
 
 ## 要求
 
-- ComfyUI 的前端是标准 `comfyui-frontend-package` 构建（相对路径 `./assets/...`，`api_base` 由路径推导）。面板最后在 1.57.1 上验证。上报其他版本时显示提示，仍然加载。不上报版本的服务不做处理。
+- ComfyUI 的前端是标准 `comfyui-frontend-package` 构建（相对路径 `./assets/...`，`api_base` 由路径推导）。面板最后在 1.58.5 上验证。上报其他版本时显示提示，仍然加载。不上报版本的服务不做处理。
 - 面板使用 `window.comfyAPI.app.app`，这是兼容层，不是稳定 API。实际用到的成员和升级后如何复查见 [docs/comfyui-bridge.md](docs/comfyui-bridge.md)。
 - DSH Web profile 挂载了 `storage`、`storage-json` 和 `storage-domain`。默认 profile 有。缺少时工作流只存在内存中。
 - 接管已在运行的 ComfyUI（这样刷新后 **停止** 仍可用）需要 Linux 的 `/proc` 或 `lsof`。两者都没有时，该服务保持 external。从面板启动一个不需要这两者。面板或 `comfyui_status` 看到健康的上游时会重试接管。工作目录不是所配置检出目录的监听者保持 external，会报告 pid，且不能停止。Windows 可以从面板启动检出或便携版，那里已在运行的服务保持 external。

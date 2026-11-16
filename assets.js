@@ -24,6 +24,7 @@ import { isAbsolute, join, resolve, sep } from 'node:path'
  * @property {string} subfolder - the relative folder ComfyUI filed it under, `''` at the root.
  * @property {string} type - ComfyUI's own type tag; only `output` is listed.
  * @property {number | null} createdAt - ms epoch from the history record, when it has one.
+ * @property {number | null} seed - the sampler seed the prompt recorded, when one is readable; the one number worth reproducing an image.
  */
 
 /** Which output field means what. */
@@ -55,6 +56,7 @@ export function collectAssets(history, { limit = 200 } = {}) {
     const outputs = /** @type {Record<string, unknown>} */ (record).outputs
     if (outputs === null || typeof outputs !== 'object') continue
     const createdAt = recordCreatedAt(record)
+    const seed = recordSeed(record)
     for (const [nodeId, node] of Object.entries(outputs)) {
       if (node === null || typeof node !== 'object') continue
       for (const [field, kind] of Object.entries(KIND_BY_FIELD)) {
@@ -67,7 +69,7 @@ export function collectAssets(history, { limit = 200 } = {}) {
           if (filename === '' || type !== OUTPUT_TYPE) continue
           const subfolder = typeof file.subfolder === 'string' ? file.subfolder : ''
           rows.push({
-            item: { promptId, nodeId, kind, filename, subfolder, type, createdAt },
+            item: { promptId, nodeId, kind, filename, subfolder, type, createdAt, seed },
             order: order++,
           })
         }
@@ -106,6 +108,31 @@ function recordCreatedAt(record) {
     if (earliest === null || timestamp < earliest) earliest = timestamp
   }
   return earliest
+}
+
+/**
+ * The sampler seed a run recorded, so a picture can be reproduced.
+ *
+ * The API prompt keeps one entry per node; the first finite `seed` (or
+ * `noise_seed`, which the newer samplers use) wins. A prompt that carries none
+ * is not an error — some graphs are deterministic by construction.
+ * @param {unknown} record - one `/history` value.
+ * @returns {number | null} the seed, or null.
+ */
+function recordSeed(record) {
+  if (record === null || typeof record !== 'object') return null
+  const prompt = /** @type {Record<string, unknown>} */ (record).prompt
+  if (prompt === null || typeof prompt !== 'object' || Array.isArray(prompt)) return null
+  for (const node of Object.values(prompt)) {
+    if (node === null || typeof node !== 'object') continue
+    const inputs = /** @type {Record<string, unknown>} */ (node).inputs
+    if (inputs === null || typeof inputs !== 'object') continue
+    for (const name of ['seed', 'noise_seed']) {
+      const seed = /** @type {Record<string, unknown>} */ (inputs)[name]
+      if (typeof seed === 'number' && Number.isFinite(seed)) return seed
+    }
+  }
+  return null
 }
 
 /**

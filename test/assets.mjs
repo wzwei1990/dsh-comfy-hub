@@ -35,17 +35,32 @@ const HISTORY = {
     },
     status: { status_str: 'success', completed: true, messages: [['execution_start', { timestamp: 2000 }]] },
   },
+  p3: {
+    prompt: { 7: { class_type: 'KSampler', inputs: { seed: 12345 } } },
+    outputs: { 9: { images: [{ filename: 'third.png', subfolder: '', type: 'output' }] } },
+  },
 }
 
 // ── collectAssets ────────────────────────────────────────────────────────
 
 const items = collectAssets(HISTORY)
-assert.equal(items.length, 4, 'temp outputs are not assets')
-assert.deepEqual(items.map(item => item.filename), ['second.png', 'clip.mp4', 'first.png', 'a.png'], 'newest prompt first, its rows in listed order')
+assert.equal(items.length, 5, 'temp outputs are not assets')
+assert.deepEqual(items.map(item => item.filename), ['second.png', 'clip.mp4', 'first.png', 'a.png', 'third.png'], 'newest prompt first, its rows in listed order')
 assert.equal(items[0].kind, 'image')
 assert.equal(items[1].kind, 'video')
 assert.equal(items[2].createdAt, 1000)
 assert.equal(items[3].subfolder, '2026-11')
+
+// The sampler seed travels with the row, because it is the one number that
+// reproduces the picture; a record without a prompt says null, not 0.
+assert.equal(items[4].seed, 12345, 'the API prompt seed is carried')
+assert.equal(items[0].seed, null, 'a prompt with no sampler says null')
+assert.equal(items[2].seed, null, 'an empty prompt array says null')
+assert.equal(
+  collectAssets({ p4: { prompt: { 1: { inputs: { noise_seed: 99 } } }, outputs: { 9: { images: [{ filename: 'n.png' }] } } } })[0].seed,
+  99,
+  'noise_seed counts too',
+)
 
 assert.deepEqual(collectAssets(null), [])
 assert.deepEqual(collectAssets({ p1: { outputs: null } }), [])
