@@ -43,7 +43,7 @@ covers both.
 
 What the headless check cannot see, in order:
 
-1. Hard-refresh the GUI, open **ComfyUI** in the left sidebar, and wait until the bar says **Running**.
+1. Hard-refresh the GUI, open **Comfy Workbench** in the conversation's right sidebar, and wait until the bar says **Running**.
 2. The header digest should read `ComfyUI: rev … · "name" · N nodes · … ·
    panel open.` (the quoted part appears only when the workflow has a name).
 3. The bar sits over the bottom centre of the canvas — the one strip ComfyUI

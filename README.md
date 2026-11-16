@@ -55,7 +55,7 @@ inside.
 
 ## Use
 
-1. Click **ComfyUI** in the left sidebar. The editor fills the main column. An assistant sits on the right.
+1. Open **Comfy Workbench** in the conversation's right sidebar (an empty pane offers the entry on its guide page). The editor fills the pane; the conversation on the left is the assistant.
 2. The column on the right sends into that page's session. The model then uses the tools in the table below on the open canvas.
 3. Leave the server at `http://127.0.0.1:8188`, or set another address under [Configuration](#configuration).
 4. While the server is down, the canvas is a card that says so and names the folder. The bottom toolbar always shows the same three buttons — **Start**, **Stop**, and **Settings** — and the first two grey out when they do not apply. **Settings** is where the folder that contains `main.py` is chosen. If [comfy-cli](https://docs.comfy.org/comfy-cli/getting-started) has recorded a workspace, that folder is filled in; otherwise the field stays empty until you choose it. **Start with DSH** is remembered. A server that is already running is picked up, not started twice.

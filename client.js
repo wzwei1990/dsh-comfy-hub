@@ -1,7 +1,7 @@
 /**
  * Browser half of the dsh-comfyui P0 bundle.
  *
- * The left-sidebar entry opens this page in the main column. The real ComfyUI
+ * A right-sidebar tab of the conversation opens this page: the real ComfyUI
  * frontend sits in a same-origin iframe. The column on the right sends into
  * the session that owns this canvas. Because the Host proxies ComfyUI under `/comfyui/`, the parent page
  * can reach `iframe.contentWindow.comfyAPI.app.app`, serialize the UI
@@ -38,7 +38,7 @@ window.__ModuleLoader__.load({
     const SERVICE_URL = '/api/comfyui/service'
 
     const en = {
-      title: 'ComfyUI',
+      title: 'Comfy Workbench',
       description: 'ComfyUI, shared with the model',
       loading: 'Starting ComfyUI…',
       ready: 'Connected',
@@ -110,7 +110,7 @@ window.__ModuleLoader__.load({
       assistantClosed: 'The editor is still opening.',
     }
     const zh = {
-      title: 'ComfyUI',
+      title: 'Comfy 工作台',
       description: '与模型共用的 ComfyUI',
       loading: '正在启动 ComfyUI…',
       ready: '已连接',
@@ -3268,6 +3268,42 @@ window.__ModuleLoader__.load({
       )
     }
 
+    /**
+     * The right-sidebar tab body: the editor, bound to the conversation that
+     * owns it. The conversation is the assistant, so no dock lives here.
+     * @param {{ sessionId: string | null, t: (key: string) => string }} props - the conversation and the bound dictionary.
+     */
+    function PanelBody({ sessionId, t }) {
+      return h('div', { className: 'dsh-comfyui-desk' },
+        h('style', null, CSS),
+        sessionId === null || sessionId === undefined
+          ? h('div', { className: 'dsh-comfy-hub' },
+            h('div', { className: 'dsh-comfyui-notice' }, t('loading')),
+          )
+          : h(ComfyPanel, { key: sessionId, sessionId, t }),
+      )
+    }
+
+    /**
+     * The tab's title strip, so the pane reads at a glance and the tab menu has
+     * a name to show.
+     * @param {{ t: (key: string) => string }} props - the bound dictionary.
+     */
+    function TabTitle({ t }) {
+      return h('span', { style: { display: 'inline-block', padding: '0 6px', whiteSpace: 'nowrap' } }, t('title'))
+    }
+
+    /**
+     * The empty-pane guide entry: the one place this tab is opened from.
+     * @param {{ t: (key: string) => string }} props - the bound dictionary.
+     */
+    function GuideEntry({ t }) {
+      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '2px' } },
+        h('span', { style: { fontWeight: 500 } }, t('title')),
+        h('span', { style: { opacity: .7, fontSize: '12px', lineHeight: '16px' } }, t('description')),
+      )
+    }
+
     return {
       inject: ['slots', 'locale'],
       // Editor operations, dictionaries, and the bar/stage rules, exposed for
@@ -3276,17 +3312,27 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         const t = ctx.locale.bind(NS)
         deskT = t
-        ctx.effect(() => ctx.locale.register(NS, { en, zh }), 'dsh-comfyui: dictionaries')
-        ctx.effect(() => ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
-          name: 'sidebar.panellist',
-          id: PANEL_KEY,
-          order: 7,
-          label: () => t('title'),
-        }, PanelIcon)), 'dsh-comfyui: sidebar entry')
-        ctx.effect(() => ctx.slots.inject('main', () => ctx.slots.register({
-          name: 'main',
+        ctx.effect(() => ctx.locale.register(NS, { en, zh }), 'dsh-comfy-hub: dictionaries')
+        // The right sidebar is a tab registry: a body, a title, and one guide
+        // entry on the empty pane. Each carries the conversation's sessionId
+        // through `inject`, so the editor follows the conversation instead of a
+        // desk session of its own.
+        const face = { locale: NS, inject: sessionId => ({ sessionId, t }) }
+        ctx.effect(() => ctx.slots.inject('sidebar.right.tab.guide.entry', () => ctx.slots.register({
+          name: 'sidebar.right.tab.guide.entry',
           key: PANEL_KEY,
-        }, Desk)), 'dsh-comfyui: main panel')
+          ...face,
+        }, GuideEntry)), 'dsh-comfy-hub: guide entry')
+        ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
+          name: 'sidebar.right.pane.tab',
+          key: PANEL_KEY,
+          ...face,
+        }, PanelBody)), 'dsh-comfy-hub: panel tab')
+        ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab.title', () => ctx.slots.register({
+          name: 'sidebar.right.pane.tab.title',
+          key: PANEL_KEY,
+          ...face,
+        }, TabTitle)), 'dsh-comfy-hub: panel tab title')
       },
     }
   },
