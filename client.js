@@ -3304,8 +3304,32 @@ window.__ModuleLoader__.load({
       )
     }
 
+    /**
+     * The conversation-header button: one click opens the tab, the way
+     * comfyui-web's top-right button does. `open` comes from the seat's
+     * `inject`, so this never touches a service itself.
+     * @param {{ open: () => void, t: (key: string) => string }} props - the opener and the dictionary.
+     */
+    function HeaderButton({ open, t }) {
+      return h('button', {
+        type: 'button',
+        title: t('title'),
+        'aria-label': t('title'),
+        onClick: event => { event.preventDefault(); event.stopPropagation(); open() },
+        style: {
+          display: 'inline-flex', alignItems: 'center', gap: '6px',
+          background: 'none', border: 0, cursor: 'pointer',
+          padding: '4px 8px', borderRadius: '8px', color: 'inherit', font: 'inherit',
+        },
+      }, h(PanelIcon, { size: 15 }), t('title'))
+    }
+
     return {
-      inject: ['slots', 'locale'],
+      // Client services this module reads. Cordis refuses an undeclared
+      // property (`cannot get property "sidebarRightTabs" without inject`), so
+      // the tab registry and the pane controller both have to be named here,
+      // not only in the package's `dsh.client.inject` list of packages.
+      inject: ['slots', 'locale', 'sidebarRight', 'sidebarRightTabs'],
       // Editor operations, dictionaries, and the bar/stage rules, exposed for
       // test/client-ops.mjs. The Host loader reads only `inject` and `apply`.
       __ops: { applyOperation, captureGraph, applyWorkflowGraph, loadWorkflow, switchTab, closeTab, readTabs, tabLabel, coerceWidgetValue, frontendClientId, panelApp, workflowNameFromEditor, bindWorkflowLabel, mapApiEvent, relayEditorEvents, readPreview, progressSummary, applyRunEvent, runLabel, cancelLabel, TopBar, barPlan, overlayPlan, servicePollMs, StageOverlay, projectGraph, fitCanvas, viewShowsAll, describeOperation, en, zh, createSync },
@@ -3322,6 +3346,9 @@ window.__ModuleLoader__.load({
           id: PANEL_KEY,
           kind: PANEL_KEY,
           priority: 'extension',
+          // Keep the editor mounted while the pane hides: an iframe that reloads
+          // loses the graph the model was working on.
+          keepMounted: true,
           title: () => t('title'),
           guide: [{
             id: 'open',
@@ -3345,6 +3372,17 @@ window.__ModuleLoader__.load({
           key: PANEL_KEY,
           ...face,
         }, TabTitle)), 'dsh-comfy-hub: panel tab title')
+        // The conversation header's own utilities strip — the same seat
+        // comfyui-web puts its top-right button in. It is a list slot keyed by
+        // `id`, so adding ours takes nothing away from another plugin. (The
+        // `conversation.header` slot is the conversation package's single seat;
+        // registering there knocked that package, and thirteen dependants, out.)
+        ctx.effect(() => ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register({
+          name: 'conversation.session.header.utilities',
+          id: PANEL_KEY,
+          order: 35,
+          inject: () => ({ open: () => ctx.sidebarRight.openTab(PANEL_KEY), t }),
+        }, HeaderButton)), 'dsh-comfy-hub: header button')
       },
     }
   },
