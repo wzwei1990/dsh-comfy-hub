@@ -1,12 +1,12 @@
 {
   "format": 1,
   "title": {
-    "en": "Natsubrei DSH plugins",
-    "zh": "Natsubrei 的 DSH 插件"
+    "en": "wangzhenwei DSH plugins",
+    "zh": "wangzhenwei 的 DSH 插件"
   },
   "description": {
-    "en": "Bundles published by Natsubrei for the DeepSeek Harness.",
-    "zh": "Natsubrei 为 DeepSeek Harness 发布的插件。"
+    "en": "Bundles published by wangzhenwei for the DeepSeek Harness.",
+    "zh": "wangzhenwei 为 DeepSeek Harness 发布的插件。"
   },
   "metadata": {
     "categories": {
@@ -37,15 +37,15 @@
     {
       "name": "dsh-comfy-hub",
       "title": {
-        "en": "ComfyUI Panel",
-        "zh": "ComfyUI 面板"
+        "en": "Comfy Hub",
+        "zh": "Comfy 工作台"
       },
       "description": {
-        "en": "The real ComfyUI editor inside the DeepSeek Harness Web UI. The model can read, edit, and run the workflow.",
-        "zh": "在 DeepSeek Harness Web UI 里使用真正的 ComfyUI 编辑器，模型可读取、编辑并运行工作流。"
+        "en": "The real ComfyUI editor inside the DeepSeek Harness Web UI, plus an asset library of what ComfyUI produced. The model can read, edit, and run the workflow.",
+        "zh": "在 DeepSeek Harness Web UI 里使用真正的 ComfyUI 编辑器，并提供 ComfyUI 产物资产库；模型可读取、编辑并运行工作流。"
       },
-      "icon": "https://raw.githubusercontent.com/Natsubrei/dsh-comfy-hub/main/icon.svg",
-      "author": "Natsubrei",
+      "icon": "https://raw.githubusercontent.com/wzwei1990/dsh-comfy-hub/main/icon.svg",
+      "author": "wangzhenwei",
       "homepage": "https://github.com/wzwei1990/dsh-comfy-hub#readme",
       "repository": {
         "url": "https://github.com/wzwei1990/dsh-comfy-hub"
@@ -69,6 +69,18 @@
         ]
       },
       "versions": [
+        {
+          "version": "0.10.2",
+          "publishTimestamp": 1795139696,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/wzwei1990/dsh-comfy-hub",
+            "commit": "623ab9c011a19135e3f57b70ff80798459109d8a"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.0 <0.3.0-0"
+          }
+        },
         {
           "version": "0.10.1",
           "publishTimestamp": 1794236190,
