@@ -11,6 +11,10 @@ the version bump.
 
 ## [Unreleased]
 
+### Fixed
+
+- `test/host-smoke.mjs` now types the mocked `connection.admit` as a union (`{ peer } | { rejection }`), fixing the `npm run typecheck` failure that kept the GitHub test workflow red on Node 22 and 24 for 0.10.4.
+
 ## [0.10.4] - 2026-12-21
 
 ### Added
