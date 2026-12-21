@@ -70,6 +70,18 @@
       },
       "versions": [
         {
+          "version": "0.10.4",
+          "publishTimestamp": 1797834412,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/wzwei1990/dsh-comfy-hub",
+            "commit": "f191f711140054ebf0f9e451b4b664aeb303d7db"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.1"
+          }
+        },
+        {
           "version": "0.10.3",
           "publishTimestamp": 1797239782,
           "source": {
