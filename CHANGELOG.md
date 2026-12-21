@@ -11,6 +11,8 @@ the version bump.
 
 ## [Unreleased]
 
+## [0.10.6] - 2026-12-21
+
 ### Fixed
 
 - A screenshot command no longer fails on the first moment after the editor reloads: the command retries briefly while the canvas is still empty, and the refusal message includes the canvas size.
@@ -648,7 +650,8 @@ the version bump.
 - First working panel: `/comfyui` HTTP + WebSocket proxy, same-origin iframe,
   workflow and event bridges, run tools, and hashed asset caching.
 
-[Unreleased]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.5...HEAD
+[Unreleased]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.6...HEAD
+[0.10.6]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.5...v0.10.6
 [0.10.5]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.4...v0.10.5
 [0.10.4]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.1...v0.10.4
 [0.10.1]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.0...v0.10.1
