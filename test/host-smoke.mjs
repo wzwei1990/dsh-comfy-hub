@@ -394,11 +394,17 @@ assert.equal(restoredStatus.service.state, 'stopped')
 assert.equal(restoredStatus.service.settings, null)
 assert.equal(restoredStatus.panelConnected, false)
 
-const proxyServer = http.createServer((req, res) => {
-  host.routes.get('/comfyui').handler(req, res)
-})
+const owner = { principal: { kind: 'owner' }, signal: new AbortController().signal }
+const proxy = host.routes.get('/comfyui')
+const upgrade = host.routes.get('upgrade:/comfyui/ws')
+assert.equal(proxy.auth, 'required')
+assert.equal(upgrade.auth, 'required')
+const proxyServer = http.createServer((req, res) => proxy.handler(req, res, owner))
 await new Promise(resolve => { proxyServer.listen(PROXY_PORT, '127.0.0.1', () => { resolve(undefined) }) })
 
+// DSH 0.3.0 passes the authenticated owner as the handler's third argument; a
+// rejected second admit must not turn the proxy page into 401.
+host.connection.admit = () => ({ rejection: 401 })
 const page = await fetch(`http://127.0.0.1:${PROXY_PORT}/comfyui/`)
 assert.equal(page.status, 200)
 assert.match(await page.text(), /mock comfy/)

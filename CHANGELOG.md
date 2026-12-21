@@ -39,6 +39,17 @@ the version bump.
   The internal surfaces in `docs/comfyui-bridge.md` still answer under their
   old names.
 
+### Fixed
+
+- The ComfyUI panel loads again on DSH 0.3.x: the `/comfyui` HTTP and
+  WebSocket proxy now use the authenticated owner peer that DSH WebServer
+  passes to route handlers (falling back to `connection.admit` only on older
+  carriers), instead of re-checking headers and refusing every request with
+  401. The editor no longer stalls at "editor did not load".
+- The panel no longer puts a version-mismatch banner above the editor when
+  ComfyUI reports a newer frontend than the one this panel was verified with;
+  `comfyui_status` still reports that mismatch in diagnostics.
+
 ## [0.10.1] - 2026-11-09
 
 ### Added

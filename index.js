@@ -151,12 +151,14 @@ export function apply(ctx, rawConfig = {}) {
   ctx.effect(() => ctx.webServer.register({
     kind: 'prefix',
     path: prefix,
-    handler: (req, res) => proxyHttp(req, res),
+    auth: 'required',
+    handler: proxyHttp,
   }), 'dsh-comfyui: http proxy')
 
   ctx.effect(() => ctx.webServer.registerUpgrade({
     path: `${prefix}/ws`,
-    handler: (req, socket, head) => proxyWebSocket(req, socket, head),
+    auth: 'required',
+    handler: proxyWebSocket,
   }), 'dsh-comfyui: websocket proxy')
 
   ctx.effect(() => {
@@ -254,24 +256,27 @@ export function apply(ctx, rawConfig = {}) {
 
   // ── HTTP proxy ──────────────────────────────────────────────────────────
 
-  function isAdmitted(request) {
+  function isAdmitted(request, peer) {
     try {
-      const admission = ctx.connection.admit({ headers: request.headers })
-      return !('rejection' in admission)
+      // DSH 0.3.0 起 WebServer 已先完成鉴权并把 owner peer 作为 handler 第三参传入。
+      // 旧写法 ctx.connection.admit({ headers }) 在这条路径上会判定未认证 → 代理整页 401
+      // （面板于是显示「编辑器没有加载出来」）。没有 peer 的旧载体才回退到 admit。
+      const admitted = peer === undefined ? ctx.connection.admit(request).peer : peer
+      return admitted?.principal?.kind === 'owner' && admitted.signal?.aborted === false
     } catch {
       return false
     }
   }
 
-  function refuse(request, response) {
-    if (isAdmitted(request)) return false
+  function refuse(request, response, peer) {
+    if (isAdmitted(request, peer)) return false
     response.writeHead(401, { 'content-type': 'text/plain; charset=utf-8' })
     response.end('dsh-comfyui: not authenticated\n')
     return true
   }
 
-  function proxyHttp(req, res) {
-    if (refuse(req, res)) return
+  function proxyHttp(req, res, peer) {
+    if (refuse(req, res, peer)) return
     const pathname = pathOf(req.url)
     if (pathname === prefix) {
       const query = queryOf(req.url)
@@ -320,8 +325,8 @@ export function apply(ctx, rawConfig = {}) {
 
   // ── WebSocket proxy ─────────────────────────────────────────────────────
 
-  function proxyWebSocket(req, socket, head) {
-    if (!isAdmitted(req)) {
+  function proxyWebSocket(req, socket, head, peer) {
+    if (!isAdmitted(req, peer)) {
       socket.end('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\nContent-Length: 0\r\n\r\n')
       return
     }

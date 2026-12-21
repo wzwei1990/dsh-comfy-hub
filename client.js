@@ -3311,9 +3311,8 @@ window.__ModuleLoader__.load({
           onCancel: () => { void cancelRun() },
         }),
         message === '' ? null : h('div', { className: 'dsh-comfyui-notice', 'data-tone': status === 'error' ? 'error' : 'info' }, message),
-        service?.frontend?.status === 'mismatch'
-          ? h('div', { className: 'dsh-comfyui-notice', 'data-tone': 'info' }, t('frontendUnverified').replace('{{installed}}', String(service.frontend.installed)).replace('{{expected}}', String(service.frontend.expected)))
-          : null,
+        // The frontend version mismatch is reported by comfyui_status; the panel no longer
+        // blocks the top of the editor with a banner for it (a newer frontend can still work).
         // Explicit-only: an unhealthy upstream must not force this open, and it
         // floats, so opening it never resizes the canvas.
         serviceOpen ? serviceDialog : null,
