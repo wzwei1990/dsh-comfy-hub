@@ -52,6 +52,7 @@ function createHost(storage, services = new Map()) {
       registerUpgrade(route) { routes.set(`upgrade:${route.path}`, route); return () => {} },
     },
     connection: {
+      /** @returns {{ rejection: number } | { peer: any }} */
       admit() { return { peer: {} } },
       fetch: { register(route) { fetches.set(route.path, route); return async () => {} } },
     },
