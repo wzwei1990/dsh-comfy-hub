@@ -2047,7 +2047,7 @@ window.__ModuleLoader__.load({
       }
       let dataUrl = canvas.toDataURL('image/png')
       if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/png')) {
-        throw new Error('The editor canvas refused to serialize as PNG')
+        throw new Error(`The editor canvas refused to serialize as PNG (${canvas.width}x${canvas.height})`)
       }
       // The command channel carries this as one JSON body. A large retina canvas
       // can serialize past a few megabytes, so halve it once before sending
@@ -2859,7 +2859,21 @@ window.__ModuleLoader__.load({
       }), [syncNow])
 
       const runCommand = useCallback(async (app, command) => {
-        if (command.kind === 'screenshot') return captureGraph(app)
+        if (command.kind === 'screenshot') {
+          // Right after a reload/switch the editor canvas can briefly have no
+          // backing store (toDataURL gives data:,), so retry a few times before
+          // reporting the screenshot as refused.
+          let lastError
+          for (let attempt = 0; attempt < 10; attempt += 1) {
+            try {
+              return captureGraph(app)
+            } catch (error) {
+              lastError = error
+              await new Promise(resolve => setTimeout(resolve, 150))
+            }
+          }
+          throw lastError
+        }
         if (command.kind === 'workflow') return applyWorkflow(app, command.workflow, command.name)
         if (command.kind === 'switch-tab') return switchToTab(app, { name: command.name, path: command.path })
         if (command.kind === 'close-tab') return closeEditorTab(app, { name: command.name, path: command.path })

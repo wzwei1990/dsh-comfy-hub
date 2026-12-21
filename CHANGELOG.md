@@ -11,6 +11,10 @@ the version bump.
 
 ## [Unreleased]
 
+### Fixed
+
+- A screenshot command no longer fails on the first moment after the editor reloads: the command retries briefly while the canvas is still empty, and the refusal message includes the canvas size.
+
 ## [0.10.5] - 2026-12-21
 
 ### Fixed
