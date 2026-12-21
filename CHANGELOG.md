@@ -11,6 +11,8 @@ the version bump.
 
 ## [Unreleased]
 
+## [0.10.5] - 2026-12-21
+
 ### Fixed
 
 - `test/host-smoke.mjs` now types the mocked `connection.admit` as a union (`{ peer } | { rejection }`), fixing the `npm run typecheck` failure that kept the GitHub test workflow red on Node 22 and 24 for 0.10.4.
@@ -642,7 +644,8 @@ the version bump.
 - First working panel: `/comfyui` HTTP + WebSocket proxy, same-origin iframe,
   workflow and event bridges, run tools, and hashed asset caching.
 
-[Unreleased]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.4...HEAD
+[Unreleased]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.5...HEAD
+[0.10.5]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.4...v0.10.5
 [0.10.4]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.1...v0.10.4
 [0.10.1]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.9.1...v0.10.0
