@@ -11,6 +11,8 @@ the version bump.
 
 ## [Unreleased]
 
+## [0.10.7] - 2026-12-28
+
 ### Changed
 
 - Declare compatibility with DSH 0.3.x and 0.4.x (`engines.dsh: ^0.3.0-rc.1 || ^0.4.0-rc.1`), and align the market index engine ranges. Verified the host/client contracts used by the plugin against DSH 0.4.0-rc.1 packages.
@@ -654,7 +656,8 @@ the version bump.
 - First working panel: `/comfyui` HTTP + WebSocket proxy, same-origin iframe,
   workflow and event bridges, run tools, and hashed asset caching.
 
-[Unreleased]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.6...HEAD
+[Unreleased]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.7...HEAD
+[0.10.7]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.6...v0.10.7
 [0.10.6]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.5...v0.10.6
 [0.10.5]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.4...v0.10.5
 [0.10.4]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.1...v0.10.4
