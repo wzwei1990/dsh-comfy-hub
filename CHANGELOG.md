@@ -11,6 +11,10 @@ the version bump.
 
 ## [Unreleased]
 
+### Changed
+
+- Declare compatibility with DSH 0.3.x and 0.4.x (`engines.dsh: ^0.3.0-rc.1 || ^0.4.0-rc.1`), and align the market index engine ranges. Verified the host/client contracts used by the plugin against DSH 0.4.0-rc.1 packages.
+
 ## [0.10.6] - 2026-12-21
 
 ### Fixed
