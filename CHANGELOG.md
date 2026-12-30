@@ -11,6 +11,8 @@ the version bump.
 
 ## [Unreleased]
 
+## [0.10.8] - 2026-12-30
+
 ### Changed
 
 - 核验 DSH 0.4.0-rc.2 兼容：与 0.4.0-rc.1 相比所有 `@deepseek-ai/*` 包源码逐字节一致（仅版本号与一条 POSIX 新文本文件权限变更，本插件未使用 `ctx.fs.writeText`）；现有 `engines.dsh: ^0.3.0-rc.1 || ^0.4.0-rc.1` 已覆盖 rc.2，市场索引无需改范围。`npm run typecheck`、`npm test` 全过。
@@ -660,7 +662,8 @@ the version bump.
 - First working panel: `/comfyui` HTTP + WebSocket proxy, same-origin iframe,
   workflow and event bridges, run tools, and hashed asset caching.
 
-[Unreleased]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.7...HEAD
+[Unreleased]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.8...HEAD
+[0.10.8]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.7...v0.10.8
 [0.10.7]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.6...v0.10.7
 [0.10.6]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.5...v0.10.6
 [0.10.5]: https://github.com/wzwei1990/dsh-comfy-hub/compare/v0.10.4...v0.10.5
