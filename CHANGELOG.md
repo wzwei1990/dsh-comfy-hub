@@ -11,6 +11,10 @@ the version bump.
 
 ## [Unreleased]
 
+### Changed
+
+- 核验 DSH 0.4.0-rc.2 兼容：与 0.4.0-rc.1 相比所有 `@deepseek-ai/*` 包源码逐字节一致（仅版本号与一条 POSIX 新文本文件权限变更，本插件未使用 `ctx.fs.writeText`）；现有 `engines.dsh: ^0.3.0-rc.1 || ^0.4.0-rc.1` 已覆盖 rc.2，市场索引无需改范围。`npm run typecheck`、`npm test` 全过。
+
 ## [0.10.7] - 2026-12-28
 
 ### Changed
